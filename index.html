@@ -1,0 +1,134 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';img-src 'self';connect-src 'self';worker-src 'self'">
+<meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest"><title>Meine Schicht</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef1f5;--card:#fff;--ink:#14233b;--mut:#5c6b82;--now:#ffcc00}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1626;--card:#18253c;--ink:#eef2f8;--mut:#9fb0c9}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,sans-serif}
+header{position:sticky;top:0;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;gap:8px;flex-wrap:wrap}
+button,select,input,.btn{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--mut);border-radius:8px;padding:8px 10px}
+select{flex:1;min-width:0}main{padding:0 14px 60vh}
+.s{display:grid;grid-template-columns:4.2em 1fr;gap:10px;background:var(--card);border-radius:10px;padding:12px;margin:8px 0}
+.t{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px}.m{color:var(--mut);font-size:14px}
+.past{opacity:.45}.now{background:var(--now);color:#14233b;opacity:1}.now .m{color:#14233b}.next{outline:3px solid var(--now)}
+details{margin:8px 0;white-space:pre-wrap}
+</style></head><body>
+<header><label class="btn">PDF laden<input id="file" type="file" accept="application/pdf" hidden></label><select id="pick"></select>
+<input id="date" type="date" aria-label="Diensttag"><button id="jump">Jetzt</button><button id="del">Löschen</button></header>
+<main id="list"></main>
+<script type="module">
+import * as pdfjs from './pdf.min.mjs';
+pdfjs.GlobalWorkerOptions.workerSrc='./pdf.worker.min.mjs';
+const COLS=['Nr','Tätigkeit','Netzzugnummer','Fz. Typ','Linie','Von','Nach','Beginn','Ende','Dauer','Gleis ab','Gleis an','ZUSI An','ZUSI Ist','ZUSI Ab','<<','Kommentare','>>','Nr'];
+const $=id=>document.getElementById(id);
+let all=[],cur=0,last=-1;
+try{all=JSON.parse(localStorage.getItem('dienste'))||[]}catch{}
+const save=()=>{try{localStorage.setItem('dienste',JSON.stringify(all))}catch{alert('Speichern nicht möglich.')}};
+
+function lines(items){
+  const out=[];
+  for(const i of items.sort((a,b)=>a.y-b.y||a.x-b.x)){
+    const l=out.at(-1);
+    if(l&&i.y-l.y<4)l.i.push(i);else out.push({y:i.y,i:[i]});
+  }
+  out.forEach(l=>{l.i.sort((a,b)=>a.x-b.x);l.text=l.i.map(i=>i.s).join(' ')});
+  return out;
+}
+// Spaltenpositionen aus der Kopfzeile bestimmen
+function columns(head){
+  let n=0,p=0;const pos=[];
+  for(const c of COLS){
+    for(let k=n;k<head.length;k++){
+      const h=head[k],at=h.s.indexOf(c,k===n?p:0);
+      if(at<0)continue;
+      const cw=h.w/h.s.length;
+      pos.push({c,a:h.x+at*cw,b:h.x+(at+c.length)*cw});n=k;p=at+c.length;break;
+    }
+  }
+  pos.forEach((q,i)=>q.from=i?(pos[i-1].b+q.a)/2:-1e9);
+  return pos;
+}
+async function parse(file){
+  const doc=await pdfjs.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
+  const found=[];let d,cols;
+  for(let p=1;p<=doc.numPages;p++){
+    const page=await doc.getPage(p),vp=page.getViewport({scale:1});
+    const items=(await page.getTextContent()).items.filter(i=>i.str.trim()).map(i=>{
+      const t=pdfjs.Util.transform(vp.transform,i.transform);return{s:i.str,x:t[4],y:t[5],w:i.width}});
+    const ls=lines(items),text=ls.map(l=>l.text).join('\n');
+    const nr=text.match(/Dienst-Nr\.?:?\s*(\S+)/)?.[1];
+    if(!d||(nr&&nr!==d.nr)){
+      const g=text.match(/G(?:ü|ue)lti[^\n]*?(\d\d)\.(\d\d)\.(\d{4})/);
+      d={nr:nr||'?',date:g?`${g[3]}-${g[2]}-${g[1]}`:new Date().toLocaleDateString('sv'),info:'',rows:[]};found.push(d);
+    }
+    let inTable=false,y=0;
+    for(const l of ls){
+      if(/Tätigkeit/.test(l.text)&&/Beginn/.test(l.text)){
+        cols=columns(l.i);inTable=true;y=l.y;
+        if(!d.info){const top=ls.filter(a=>a.y<l.y).map(a=>a.text);const e=top.findIndex(t=>/bezahlt/i.test(t));
+          d.info=top.slice(0,e<0?10:e+2).filter(t=>!/Arbeitsauftrag|Personal/i.test(t)).join('\n')}
+        continue;
+      }
+      if(!inTable)continue;
+      const r={};
+      for(const i of l.i){const c=cols.filter(q=>i.x+2>=q.from).at(-1);const k=c===cols.at(-1)&&c.c==='Nr'?'Nr2':c.c;r[k]=((r[k]||'')+' '+i.s).trim()}
+      if(/^\d+$/.test(r.Nr||''))d.rows.push(r);
+      else if(d.rows.length&&l.y-y<30){const z=d.rows.at(-1);for(const k in r)z[k]=((z[k]||'')+' '+r[k]).trim()}
+      else continue;
+      y=l.y;
+    }
+  }
+  return found.filter(x=>x.rows.length);
+}
+function times(d){
+  const base=new Date(d.date+'T00:00').getTime();let day=0,prev=0;
+  const min=s=>{const m=s?.match(/(\d\d?):(\d\d)/);if(!m)return null;let v=+m[1]*60+ +m[2]+day;if(v+360<prev){day+=1440;v+=1440}prev=v;return base+v*6e4};
+  return d.rows.map(r=>({a:min(r.Beginn),e:min(r.Ende)}));
+}
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);e.className=cls;if(txt)e.textContent=txt;return e};
+function render(){
+  const list=$('list'),d=all[cur];list.textContent='';last=-1;
+  $('pick').replaceChildren(...all.map((x,i)=>new Option(`Dienst ${x.nr}, ${x.date.split('-').reverse().join('.')}`,i,false,i===cur)));
+  $('date').value=d?.date||'';
+  if(!d){list.append(el('p','','Noch kein Dienst gespeichert. Tippe auf „PDF laden“.'));return}
+  const info=el('details','m');info.append(el('summary','','Dienstdaten'),d.info);list.append(info);
+  for(const r of d.rows){
+    const s=el('div','s'),t=el('div','t',r.Beginn||''),b=el('div','');
+    t.append(el('div','m',r.Ende||''));
+    b.append(el('div','t',r['Tätigkeit']||'–'));
+    const add=(txt,c='m')=>txt&&b.append(el('div',c,txt));
+    add([r.Von,r.Nach].filter(Boolean).join(' nach '),'');
+    add(['Netzzugnummer','Linie','Fz. Typ','Dauer','Gleis ab','Gleis an','ZUSI An','ZUSI Ist','ZUSI Ab'].filter(k=>r[k]).map(k=>`${k}: ${r[k]}`).join(', '));
+    add([r['<<'],r.Kommentare,r['>>']].filter(Boolean).join(' '),'');
+    s.append(t,b);list.append(s);
+  }
+  tick(true);
+}
+function tick(force){
+  const d=all[cur];if(!d)return;
+  const now=Date.now(),T=times(d),cards=document.querySelectorAll('.s');
+  let at=T.findIndex(x=>x.a<=now&&now<x.e),running=at>=0;
+  if(!running)at=T.findIndex(x=>x.a>now);
+  cards.forEach((c,i)=>{c.classList.toggle('now',running&&i===at);c.classList.toggle('next',!running&&i===at);c.classList.toggle('past',T[i].e!=null&&T[i].e<=now&&i!==at)});
+  if(at>=0&&(force||at!==last))cards[at].scrollIntoView({block:'center'});
+  last=at;
+}
+$('file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const n=await parse(f);
+    if(!n.length)return alert('Keine Tabelle erkannt. Ist in der PDF Text markierbar?');
+    all=[...n,...all.filter(o=>!n.some(x=>x.nr===o.nr&&x.date===o.date))];cur=0;save();render();
+  }catch(err){alert('PDF konnte nicht gelesen werden: '+err.message)}
+};
+$('pick').onchange=e=>{cur=+e.target.value;render()};
+$('date').onchange=e=>{if(all[cur]&&e.target.value){all[cur].date=e.target.value;save();render()}};
+$('del').onclick=e=>{const b=e.target;if(!all[cur])return;if(b.textContent==='Löschen'){b.textContent='Wirklich löschen?';setTimeout(()=>b.textContent='Löschen',3000);return}b.textContent='Löschen';all.splice(cur,1);cur=0;save();render()};
+$('jump').onclick=()=>tick(true);
+setInterval(tick,15000);
+document.addEventListener('visibilitychange',()=>document.hidden||tick(true));
+navigator.serviceWorker?.register('sw.js');
+navigator.storage?.persist?.();
+render();
+</script></body></html>
