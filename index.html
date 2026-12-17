@@ -6,9 +6,20 @@
 :root{color-scheme:light dark;--bg:#eef1f5;--card:#fff;--ink:#14233b;--mut:#5c6b82;--now:#6b3f1c}
 @media(prefers-color-scheme:dark){:root{--bg:#0d1626;--card:#18253c;--ink:#eef2f8;--mut:#9fb0c9}}
 body{hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:7 3 3;overflow-wrap:break-word;margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,sans-serif}
-header{position:sticky;top:0;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;gap:8px;flex-wrap:wrap}
-button,select,input,.btn{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--mut);border-radius:8px;padding:8px 10px}
-select{flex:1;min-width:0}main{padding:0 14px 60vh}
+header{position:sticky;top:0;z-index:10;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;gap:6px;align-items:center}
+button,select,.btn{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--mut);border-radius:8px;box-sizing:border-box;height:40px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+select{padding:0 8px;display:inline-block}
+main{padding:0 14px 60vh}
+#tools{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 8px}
+.fld{display:inline-flex;align-items:center;gap:6px;height:40px}
+#delpanel{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}
+.dd{position:relative;flex:1;min-width:0}
+#pickbtn{width:100%;justify-content:space-between;padding:0 10px}#picktxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#picklist{position:absolute;top:calc(100% + 4px);left:0;min-width:100%;max-height:50vh;overflow:auto;background:var(--card);border:1px solid var(--mut);border-radius:8px;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#picklist .opt{display:block;width:100%;height:auto;padding:12px;border:0;border-radius:0;text-align:left;white-space:nowrap;justify-content:flex-start}
+#picklist .opt.sel{font-weight:700}
+.badge{display:inline-flex;align-items:center;height:40px;padding:0 6px;border-radius:8px;font-weight:700;font-size:14px;white-space:nowrap}#jump{padding:0 8px}
+.heute{background:#2e7048;color:#e9f5ed}.nicht-heute{background:#96403f;color:#fbeceb}
 [hidden]{display:none!important}
 #gate{padding:calc(env(safe-area-inset-top) + 40px) 22px}#gate h1{font-size:22px;margin:0 0 12px}#gate p{color:var(--mut);line-height:1.5}
 .s{display:grid;grid-template-columns:4.2em 1fr;gap:10px;background:var(--card);border-radius:10px;padding:12px;margin:8px 0}
@@ -16,7 +27,7 @@ select{flex:1;min-width:0}main{padding:0 14px 60vh}
 .x{font-weight:400;font-size:16px}
 .tog{cursor:pointer}
 .s{position:relative}.nr{position:absolute;top:8px;right:12px}
-.dk{color:var(--mut);font-weight:700;margin:8px 0}
+.dk{color:var(--mut);font-weight:700;margin:8px 0}.dk div{margin:0}
 .com{font-size:14px;text-decoration:underline;white-space:pre-line}
 .s .mehr{margin:6px 0 0;font-size:14px}.s .mehr summary{padding:2px 0}
 [data-v=a] .k-zug{box-shadow:inset 7px 0 #3b82f6}
@@ -31,8 +42,9 @@ select{flex:1;min-width:0}main{padding:0 14px 60vh}
 .past{opacity:.45}.now{background:var(--now);color:#ecdcc4;opacity:1}.now .m{color:#c8a883}.next{outline:3px solid #a86a35}
 details{margin:8px 0;white-space:pre-wrap}
 </style></head><body>
-<header><label class="btn">PDF laden<input id="file" type="file" accept="application/pdf" hidden></label><select id="pick"></select>
-<input id="date" type="date" aria-label="Diensttag"><button id="jump">Jetzt</button><label>Darstellung <select id="var"><option value="a">Farbstreifen</option><option value="b">Hintergrund</option></select></label><button id="del">Löschen</button><label class="btn" for="abk">Abkürzungen</label></header>
+<header id="top"><div class="dd"><button id="pickbtn" aria-haspopup="listbox" aria-expanded="false"><span id="picktxt">Dienst</span><svg width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d="M2 6l4-4 4 4M2 10l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="picklist" role="listbox" hidden></div></div><span id="datebadge" class="badge" hidden></span><button id="jump">Jetzt</button></header>
+<div id="tools"><label class="btn">PDF laden<input id="file" type="file" accept="application/pdf" hidden></label><label class="fld">Darstellung: <select id="var"><option value="a">Farbstreifen</option><option value="b">Hintergrund</option></select></label><button id="del">Löschen</button><label class="btn" for="abk">Abkürzungen</label>
+<div id="delpanel" hidden><button id="del1">Diesen Dienst löschen</button><button id="delall">Alle Dienste löschen</button><button id="delno">Abbrechen</button></div></div>
 <section id="gate" hidden><h1>Abkürzungsliste laden</h1><p>Die App startet nur mit deiner Excel-Liste der Abkürzungen (Spalte A: Abkürzung, Spalte B: Erklärung, Überschriften in Zeile 1). Die Liste wird einmalig geladen und nur auf diesem Gerät gespeichert.</p><label class="btn" for="abk">Excel-Datei wählen</label></section>
 <input type="file" id="abk" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
 <main id="list"></main>
@@ -41,14 +53,22 @@ import * as pdfjs from './pdf.min.mjs';
 pdfjs.GlobalWorkerOptions.workerSrc='./pdf.worker.min.mjs';
 const COLS=['Nr','Tätigkeit','Netzzugnummer','Fz. Typ','Linie','Von','Nach','Beginn','Ende','Dauer','Gleis ab','Gleis an','ZUSI An','ZUSI Ist','ZUSI Ab','<<','Kommentare','>>','Nr'];
 const $=id=>document.getElementById(id);
+// Speicher: localStorage, bei Fehlern nur im Arbeitsspeicher
+const mem={},store={
+  get(k){try{return localStorage.getItem(k)}catch{return mem[k]??null}},
+  set(k,v){try{localStorage.setItem(k,v);return true}catch{mem[k]=v;return false}}
+};
+let warned=false;
+const persist=(k,v)=>{if(!store.set(k,v)&&!warned){warned=true;alert('Speichern auf diesem Gerät ist nicht möglich. Die Daten bleiben nur bis zum Schließen der App erhalten.')}};
+//@@state
 let all=[],cur=0,last=-1;
-try{all=JSON.parse(localStorage.getItem('dienste'))||[]}catch{}
-const save=()=>{try{localStorage.setItem('dienste',JSON.stringify(all))}catch{alert('Speichern nicht möglich.')}};
+try{all=JSON.parse(store.get('dienste'))||[]}catch{}
+const save=()=>persist('dienste',JSON.stringify(all));
 
 
 // ---- Abkürzungsliste: wird aus einer Excel-Datei geladen und nur lokal gespeichert ----
 let ABK=null;
-try{const s=JSON.parse(localStorage.getItem('abkuerzungen'));if(s&&typeof s==='object'&&Object.keys(s).length)ABK=s}catch{}
+try{const s=JSON.parse(store.get('abkuerzungen'));if(s&&typeof s==='object'&&Object.keys(s).length)ABK=s}catch{}
 async function inflate(u8){
   const ds=new DecompressionStream('deflate-raw'),w=ds.writable.getWriter();
   w.write(u8);w.close();
@@ -85,7 +105,7 @@ async function readXlsx(buf){
 }
 function gate(){
   const ok=!!ABK;
-  $('gate').hidden=ok;$('list').hidden=!ok;document.querySelector('header').hidden=!ok;
+  $('gate').hidden=ok;$('list').hidden=!ok;$('top').hidden=!ok;$('tools').hidden=!ok;
 }
 $('abk').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -96,12 +116,13 @@ $('abk').onchange=async e=>{
     const m={},dup=[];
     for(const [a,b] of rows.slice(1)){if(!a||!b)continue;if(Object.hasOwn(m,a))dup.push(a);m[a]=b}
     if(!Object.keys(m).length)throw new Error('Keine Einträge gefunden.');
-    localStorage.setItem('abkuerzungen',JSON.stringify(m));
+    persist('abkuerzungen',JSON.stringify(m));
     ABK=m;gate();render();
     alert(`${Object.keys(m).length} Abkürzungen geladen.`+(dup.length?`\nMehrfach vorhanden (letzter Eintrag gilt): ${[...new Set(dup)].join(', ')}`:''));
   }catch(err){alert('Liste konnte nicht geladen werden: '+err.message)}
 };
 // ---- Ende Abkürzungsliste ----
+//@@end
 
 function lines(items){
   const out=[];
@@ -176,14 +197,30 @@ function times(d){
   const min=s=>{const m=s?.match(/(\d\d?):(\d\d)/);if(!m)return null;let v=+m[1]*60+ +m[2]+day;if(v+360<prev){day+=1440;v+=1440}prev=v;return base+v*6e4};
   return d.rows.map(r=>({a:min(r.Beginn),e:min(r.Ende)}));
 }
+const WT=['So.','Mo.','Di.','Mi.','Do.','Fr.','Sa.'];
+const fmt=iso=>{const [y,m,d]=iso.split('-');return `${WT[new Date(+y,+m-1,+d).getDay()]}, ${d}.${m}.${y}`};
+const isoLocal=dt=>dt.toLocaleDateString('sv');
+// Geht der Dienst bis mindestens 00:00 Uhr des Folgetages?
+function crosses(d){const base=new Date(d.date+'T00:00').getTime();return times(d).some(x=>(x.e??x.a)>=base+864e5)}
+const label=d=>fmt(d.date)+(crosses(d)?' +1':'');
+function badge(){
+  const d=all[cur],b=$('datebadge');b.hidden=!d;if(!d)return;
+  const [Y,M,D]=d.date.split('-'),t=isoLocal(new Date(Date.now())),folgetag=isoLocal(new Date(+Y,+M-1,+D+1));
+  b.textContent=label(d);b.className='badge '+(d.date===t||(crosses(d)&&folgetag===t)?'heute':'nicht-heute');
+}
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);e.className=cls;if(txt)e.textContent=txt;return e};
 function render(){
   if(!ABK)return;
   const list=$('list'),d=all[cur];list.textContent='';last=-1;
-  $('pick').replaceChildren(...all.map((x,i)=>new Option(`Dienst ${x.nr}, ${x.date.split('-').reverse().join('.')}`,i,false,i===cur)));
-  $('date').value=d?.date||'';
+  $('picktxt').textContent=d?`Dienst ${d.nr}`:'Dienst';
+  $('picklist').replaceChildren(...all.map((x,i)=>{
+    const b=el('button','opt'+(i===cur?' sel':''),`Dienst ${x.nr} · ${label(x)}`);
+    b.setAttribute('role','option');b.onclick=()=>{cur=i;render()};return b}));
+  badge();
   if(!d){list.append(el('p','','Noch kein Dienst gespeichert. Tippe auf „PDF laden“.'));return}
-  if(d.comment)list.append(el('p','dk',`Kommentar: ${d.comment}`));
+  const kopf=el('div','dk');kopf.append(el('div','',`Dienst-Nr.: ${d.nr}`),el('div','',label(d)));
+  if(d.comment)kopf.append(el('div','',`Kommentar: ${d.comment}`));
+  list.append(kopf);
   const info=el('details','m');info.append(el('summary','','Dienstdaten'),d.info);list.append(info);
   for(const r of d.rows){
     const art={'Zugft.':'zug','Gf':'gf','FB':'fb','FT':'fb','FB/FT':'fb'}[r['Tätigkeit']];
@@ -211,6 +248,7 @@ function render(){
   tick(true);
 }
 function tick(force){
+  badge();
   const d=all[cur];if(!d)return;
   const now=Date.now(),T=times(d),cards=document.querySelectorAll('.s');
   let at=T.findIndex(x=>x.a<=now&&now<x.e),running=at>=0;
@@ -219,6 +257,13 @@ function tick(force){
   if(at>=0&&(force||at!==last))cards[at].scrollIntoView({block:'center'});
   last=at;
 }
+$('pickbtn').onclick=e=>{e.stopPropagation();if(!all.length)return;const o=$('picklist').hidden;$('picklist').hidden=!o;$('pickbtn').setAttribute('aria-expanded',String(o))};
+document.addEventListener('click',()=>{$('picklist').hidden=true;$('pickbtn').setAttribute('aria-expanded','false')});
+$('jump').onclick=()=>tick(true);
+$('var').value=store.get('darstellung')||'a';
+document.body.dataset.v=$('var').value;
+$('var').onchange=e=>{document.body.dataset.v=e.target.value;store.set('darstellung',e.target.value)};
+//@@live
 $('file').onchange=async e=>{
   if(!ABK)return;
   const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -228,17 +273,23 @@ $('file').onchange=async e=>{
     all=[...n,...all.filter(o=>!n.some(x=>x.nr===o.nr&&x.date===o.date))];cur=0;save();render();
   }catch(err){alert('PDF konnte nicht gelesen werden: '+err.message)}
 };
-$('pick').onchange=e=>{cur=+e.target.value;render()};
-$('date').onchange=e=>{if(all[cur]&&e.target.value){all[cur].date=e.target.value;save();render()}};
-$('del').onclick=e=>{const b=e.target;if(!all[cur])return;if(b.textContent==='Löschen'){b.textContent='Wirklich löschen?';setTimeout(()=>b.textContent='Löschen',3000);return}b.textContent='Löschen';all.splice(cur,1);cur=0;save();render()};
-$('jump').onclick=()=>tick(true);
+// Löschen: erst Auswahl, dann jeweils eine Bestätigung per zweitem Tipp
+function twoStep(btn,action){
+  const label=btn.textContent;let t=0;
+  btn.onclick=()=>{
+    if(t){clearTimeout(t);t=0;btn.textContent=label;action();return}
+    btn.textContent='Wirklich löschen?';t=setTimeout(()=>{t=0;btn.textContent=label},3000);
+  };
+}
+$('del').onclick=()=>{if(all.length)$('delpanel').hidden=!$('delpanel').hidden};
+$('delno').onclick=()=>{$('delpanel').hidden=true};
+twoStep($('del1'),()=>{all.splice(cur,1);cur=0;save();$('delpanel').hidden=true;render()});
+twoStep($('delall'),()=>{all=[];cur=0;save();$('delpanel').hidden=true;render()});
 setInterval(tick,15000);
 document.addEventListener('visibilitychange',()=>document.hidden||tick(true));
-navigator.serviceWorker?.register('sw.js');
-navigator.storage?.persist?.();
-try{$('var').value=localStorage.getItem('darstellung')||'a'}catch{}
-document.body.dataset.v=$('var').value;
-$('var').onchange=e=>{document.body.dataset.v=e.target.value;try{localStorage.setItem('darstellung',e.target.value)}catch{}};
+try{navigator.serviceWorker?.register('sw.js').catch(()=>{})}catch{}
+try{navigator.storage?.persist?.().catch(()=>{})}catch{}
+//@@end
 gate();
 render();
 </script></body></html>
