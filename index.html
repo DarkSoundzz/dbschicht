@@ -3,19 +3,38 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';img-src 'self';connect-src 'self';worker-src 'self'">
 <meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest"><title>Meine Schicht</title>
 <style>
-:root{color-scheme:light dark;--bg:#eef1f5;--card:#fff;--ink:#14233b;--mut:#5c6b82;--now:#ffcc00}
+:root{color-scheme:light dark;--bg:#eef1f5;--card:#fff;--ink:#14233b;--mut:#5c6b82;--now:#6b3f1c}
 @media(prefers-color-scheme:dark){:root{--bg:#0d1626;--card:#18253c;--ink:#eef2f8;--mut:#9fb0c9}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,sans-serif}
+body{hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:7 3 3;overflow-wrap:break-word;margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,sans-serif}
 header{position:sticky;top:0;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;gap:8px;flex-wrap:wrap}
 button,select,input,.btn{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--mut);border-radius:8px;padding:8px 10px}
 select{flex:1;min-width:0}main{padding:0 14px 60vh}
+[hidden]{display:none!important}
+#gate{padding:calc(env(safe-area-inset-top) + 40px) 22px}#gate h1{font-size:22px;margin:0 0 12px}#gate p{color:var(--mut);line-height:1.5}
 .s{display:grid;grid-template-columns:4.2em 1fr;gap:10px;background:var(--card);border-radius:10px;padding:12px;margin:8px 0}
 .t{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px}.m{color:var(--mut);font-size:14px}
-.past{opacity:.45}.now{background:var(--now);color:#14233b;opacity:1}.now .m{color:#14233b}.next{outline:3px solid var(--now)}
+.x{font-weight:400;font-size:16px}
+.tog{cursor:pointer}
+.s{position:relative}.nr{position:absolute;top:8px;right:12px}
+.dk{color:var(--mut);font-weight:700;margin:8px 0}
+.com{font-size:14px;text-decoration:underline;white-space:pre-line}
+.s .mehr{margin:6px 0 0;font-size:14px}.s .mehr summary{padding:2px 0}
+[data-v=a] .k-zug{box-shadow:inset 7px 0 #3b82f6}
+[data-v=b] .k-zug:not(.now){background:color-mix(in srgb,#3b82f6 24%,var(--card))}
+[data-v=a] .k-gf{box-shadow:inset 7px 0 #14b8a6}
+[data-v=b] .k-gf:not(.now){background:color-mix(in srgb,#14b8a6 24%,var(--card))}
+[data-v=a] .k-fb{box-shadow:inset 7px 0 #a855f7}
+[data-v=b] .k-fb:not(.now){background:color-mix(in srgb,#a855f7 24%,var(--card))}
+[data-v=b] .now.k-zug{box-shadow:inset 7px 0 #3b82f6}
+[data-v=b] .now.k-gf{box-shadow:inset 7px 0 #14b8a6}
+[data-v=b] .now.k-fb{box-shadow:inset 7px 0 #a855f7}
+.past{opacity:.45}.now{background:var(--now);color:#ecdcc4;opacity:1}.now .m{color:#c8a883}.next{outline:3px solid #a86a35}
 details{margin:8px 0;white-space:pre-wrap}
 </style></head><body>
 <header><label class="btn">PDF laden<input id="file" type="file" accept="application/pdf" hidden></label><select id="pick"></select>
-<input id="date" type="date" aria-label="Diensttag"><button id="jump">Jetzt</button><button id="del">Löschen</button></header>
+<input id="date" type="date" aria-label="Diensttag"><button id="jump">Jetzt</button><label>Darstellung <select id="var"><option value="a">Farbstreifen</option><option value="b">Hintergrund</option></select></label><button id="del">Löschen</button><label class="btn" for="abk">Abkürzungen</label></header>
+<section id="gate" hidden><h1>Abkürzungsliste laden</h1><p>Die App startet nur mit deiner Excel-Liste der Abkürzungen (Spalte A: Abkürzung, Spalte B: Erklärung, Überschriften in Zeile 1). Die Liste wird einmalig geladen und nur auf diesem Gerät gespeichert.</p><label class="btn" for="abk">Excel-Datei wählen</label></section>
+<input type="file" id="abk" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
 <main id="list"></main>
 <script type="module">
 import * as pdfjs from './pdf.min.mjs';
@@ -26,17 +45,81 @@ let all=[],cur=0,last=-1;
 try{all=JSON.parse(localStorage.getItem('dienste'))||[]}catch{}
 const save=()=>{try{localStorage.setItem('dienste',JSON.stringify(all))}catch{alert('Speichern nicht möglich.')}};
 
+
+// ---- Abkürzungsliste: wird aus einer Excel-Datei geladen und nur lokal gespeichert ----
+let ABK=null;
+try{const s=JSON.parse(localStorage.getItem('abkuerzungen'));if(s&&typeof s==='object'&&Object.keys(s).length)ABK=s}catch{}
+async function inflate(u8){
+  const ds=new DecompressionStream('deflate-raw'),w=ds.writable.getWriter();
+  w.write(u8);w.close();
+  return new Uint8Array(await new Response(ds.readable).arrayBuffer());
+}
+async function readXlsx(buf){
+  const u8=new Uint8Array(buf),dv=new DataView(buf);
+  let e=u8.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error('Das ist keine Excel-Datei (.xlsx).');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const files={};
+  for(let i=0;i<n&&dv.getUint32(p,true)===0x02014b50;i++){
+    const nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true);
+    files[new TextDecoder().decode(u8.subarray(p+46,p+46+nl))]={m:dv.getUint16(p+10,true),cs:dv.getUint32(p+20,true),lo:dv.getUint32(p+42,true)};
+    p+=46+nl+xl+cl;
+  }
+  const get=async name=>{
+    const f=files[name];if(!f)return null;
+    const s=f.lo+30+dv.getUint16(f.lo+26,true)+dv.getUint16(f.lo+28,true),d=u8.subarray(s,s+f.cs);
+    return new TextDecoder().decode(f.m===8?await inflate(d):d);
+  };
+  const xml=t=>new DOMParser().parseFromString(t,'application/xml'),tags=(d,t)=>[...d.getElementsByTagNameNS('*',t)];
+  const ss=await get('xl/sharedStrings.xml');
+  const strs=ss?tags(xml(ss),'si').map(si=>tags(si,'t').map(t=>t.textContent).join('')):[];
+  const sheet='xl/worksheets/sheet1.xml' in files?'xl/worksheets/sheet1.xml':Object.keys(files).filter(k=>/^xl\/worksheets\/[^/]+\.xml$/.test(k)).sort()[0];
+  if(!sheet)throw new Error('Kein Tabellenblatt gefunden.');
+  return tags(xml(await get(sheet)),'row').map(r=>{
+    const cell={};
+    for(const c of tags(r,'c')){
+      const col=(c.getAttribute('r')||'').replace(/\d+/g,''),t=c.getAttribute('t'),v=tags(c,'v')[0]?.textContent;
+      cell[col]=(t==='s'?strs[+v]??'':t==='inlineStr'?tags(c,'t').map(x=>x.textContent).join(''):v??'').trim();
+    }
+    return [cell.A||'',cell.B||''];
+  });
+}
+function gate(){
+  const ok=!!ABK;
+  $('gate').hidden=ok;$('list').hidden=!ok;document.querySelector('header').hidden=!ok;
+}
+$('abk').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const rows=await readXlsx(await f.arrayBuffer());
+    const norm=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z]/g,'');
+    if(!rows.length||norm(rows[0][0])!=='abkurzung'||norm(rows[0][1])!=='erklarung')throw new Error('In Zeile 1 müssen die Überschriften „Abkürzung“ (Spalte A) und „Erklärung“ (Spalte B) stehen.');
+    const m={},dup=[];
+    for(const [a,b] of rows.slice(1)){if(!a||!b)continue;if(Object.hasOwn(m,a))dup.push(a);m[a]=b}
+    if(!Object.keys(m).length)throw new Error('Keine Einträge gefunden.');
+    localStorage.setItem('abkuerzungen',JSON.stringify(m));
+    ABK=m;gate();render();
+    alert(`${Object.keys(m).length} Abkürzungen geladen.`+(dup.length?`\nMehrfach vorhanden (letzter Eintrag gilt): ${[...new Set(dup)].join(', ')}`:''));
+  }catch(err){alert('Liste konnte nicht geladen werden: '+err.message)}
+};
+// ---- Ende Abkürzungsliste ----
+
 function lines(items){
   const out=[];
   for(const i of items.sort((a,b)=>a.y-b.y||a.x-b.x)){
     const l=out.at(-1);
     if(l&&i.y-l.y<4)l.i.push(i);else out.push({y:i.y,i:[i]});
   }
-  out.forEach(l=>{l.i.sort((a,b)=>a.x-b.x);l.text=l.i.map(i=>i.s).join(' ')});
+  out.forEach(l=>{l.i.sort((a,b)=>a.x-b.x);l.text=l.i.map((i,n)=>(n&&i.x-l.i[n-1].x-l.i[n-1].w>1.2?' ':'')+i.s).join('')});
   return out;
 }
 // Spaltenpositionen aus der Kopfzeile bestimmen
-function columns(head){
+function columns(items,y){
+  const head=[];
+  for(const i of items.filter(i=>Math.abs(i.y-y)<10).sort((a,b)=>a.x-b.x)){
+    const p=head.at(-1);
+    if(p&&i.x<p.x+p.w-1){p.p.push(i);p.w=Math.max(p.w,i.x+i.w-p.x)}else head.push({x:i.x,w:i.w,p:[i]});
+  }
+  head.forEach(c=>c.s=c.p.sort((a,b)=>a.y-b.y).map(i=>i.s).join(' '));
   let n=0,p=0;const pos=[];
   for(const c of COLS){
     for(let k=n;k<head.length;k++){
@@ -46,7 +129,7 @@ function columns(head){
       pos.push({c,a:h.x+at*cw,b:h.x+(at+c.length)*cw});n=k;p=at+c.length;break;
     }
   }
-  pos.forEach((q,i)=>q.from=i?(pos[i-1].b+q.a)/2:-1e9);
+  pos.forEach((q,i)=>q.from=i?(q.c==='<<'?pos[i-1].b+8:(pos[i-1].b+q.a)/2):-1e9);
   return pos;
 }
 async function parse(file){
@@ -62,23 +145,30 @@ async function parse(file){
       const g=text.match(/G(?:ü|ue)lti[^\n]*?(\d\d)\.(\d\d)\.(\d{4})/);
       d={nr:nr||'?',date:g?`${g[3]}-${g[2]}-${g[1]}`:new Date().toLocaleDateString('sv'),info:'',rows:[]};found.push(d);
     }
-    let inTable=false,y=0;
+    let inTable=false,y=0,hy=0;
     for(const l of ls){
       if(/Tätigkeit/.test(l.text)&&/Beginn/.test(l.text)){
-        cols=columns(l.i);inTable=true;y=l.y;
-        if(!d.info){const top=ls.filter(a=>a.y<l.y).map(a=>a.text);const e=top.findIndex(t=>/bezahlt/i.test(t));
-          d.info=top.slice(0,e<0?10:e+2).filter(t=>!/Arbeitsauftrag|Personal/i.test(t)).join('\n')}
+        cols=columns(items,l.y);inTable=true;y=hy=l.y;
+        if(!d.info){const top=ls.filter(a=>a.y<l.y).map(a=>a.text).join('\n');
+          d.info=['Beginn','Ende','Dienstdauer','Ruhepause','AZ Tarif','AZ ArbZG','Fahrzeit','ZoA/aR'].map(k=>{const v=top.match(new RegExp(k+':\\s*(\\d\\d:\\d\\d)'));return v&&`${k}: ${v[1]}`}).filter(Boolean).join('\n');
+          const head=ls.filter(a=>a.y<l.y),s=head.findIndex(a=>/Kommentar:/.test(a.text));
+          if(s>=0){let e=s+1;while(e<head.length&&head[e].y-head[e-1].y<18)e++;
+            d.comment=head.slice(s,e).map(a=>a.text).join(' ').replace(/.*?Kommentar:\s*/,'')}}
         continue;
       }
       if(!inTable)continue;
-      const r={};
-      for(const i of l.i){const c=cols.filter(q=>i.x+2>=q.from).at(-1);const k=c===cols.at(-1)&&c.c==='Nr'?'Nr2':c.c;r[k]=((r[k]||'')+' '+i.s).trim()}
+      if(l.y-hy<10)continue; // zweite Zeile der Kopfzeile
+      if(/DB intern|gedruckt am/.test(l.text))break;
+      const r={},end={};
+      for(const i of l.i){const c=cols.filter(q=>i.x+i.w/2>=q.from).at(-1);const k=c===cols.at(-1)&&c.c==='Nr'?'Nr2':['<<','>>'].includes(c.c)?'Kommentare':c.c;r[k]=((r[k]||'')+(i.x-end[k]<=1.2?'':k==='Kommentare'&&i.x-end[k]>8?'\n':' ')+i.s).trim();end[k]=i.x+i.w}
       if(/^\d+$/.test(r.Nr||''))d.rows.push(r);
       else if(d.rows.length&&l.y-y<30){const z=d.rows.at(-1);for(const k in r)z[k]=((z[k]||'')+' '+r[k]).trim()}
       else continue;
       y=l.y;
     }
   }
+  // "Gleis ab" und "Gleis an" kommen teils als ein Textstueck an
+  for(const x of found)for(const r of x.rows){const g=r['Gleis ab']?.match(/Gl\.\s*\S+/g);if(g?.length===2)[r['Gleis ab'],r['Gleis an']]=g}
   return found.filter(x=>x.rows.length);
 }
 function times(d){
@@ -88,19 +178,34 @@ function times(d){
 }
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);e.className=cls;if(txt)e.textContent=txt;return e};
 function render(){
+  if(!ABK)return;
   const list=$('list'),d=all[cur];list.textContent='';last=-1;
   $('pick').replaceChildren(...all.map((x,i)=>new Option(`Dienst ${x.nr}, ${x.date.split('-').reverse().join('.')}`,i,false,i===cur)));
   $('date').value=d?.date||'';
   if(!d){list.append(el('p','','Noch kein Dienst gespeichert. Tippe auf „PDF laden“.'));return}
+  if(d.comment)list.append(el('p','dk',`Kommentar: ${d.comment}`));
   const info=el('details','m');info.append(el('summary','','Dienstdaten'),d.info);list.append(info);
   for(const r of d.rows){
-    const s=el('div','s'),t=el('div','t',r.Beginn||''),b=el('div','');
+    const art={'Zugft.':'zug','Gf':'gf','FB':'fb','FT':'fb','FB/FT':'fb'}[r['Tätigkeit']];
+    const s=el('div',art?'s k-'+art:'s'),t=el('div','t',r.Beginn||''),b=el('div','');
     t.append(el('div','m',r.Ende||''));
-    b.append(el('div','t',r['Tätigkeit']||'–'));
-    const add=(txt,c='m')=>txt&&b.append(el('div',c,txt));
-    add([r.Von,r.Nach].filter(Boolean).join(' nach '),'');
-    add(['Netzzugnummer','Linie','Fz. Typ','Dauer','Gleis ab','Gleis an','ZUSI An','ZUSI Ist','ZUSI Ab'].filter(k=>r[k]).map(k=>`${k}: ${r[k]}`).join(', '));
-    add([r['<<'],r.Kommentare,r['>>']].filter(Boolean).join(' '),'');
+    const k=r['Tätigkeit']||'–',title=el('div','t ti',r.Netzzugnummer?`${k} ${r.Netzzugnummer}`:k);
+    if(k!=='–'){
+      const ex=el('span','x',`(${Object.hasOwn(ABK,k)?ABK[k]:'Abkürzungserklärung fehlt'})`);ex.hidden=true;title.append(' ',ex);
+      title.classList.add('tog');title.tabIndex=0;title.setAttribute('role','button');
+      const flip=()=>{ex.hidden=!ex.hidden};
+      title.onclick=flip;title.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};
+    }
+    b.append(title);
+    const add=(txt,c='m',to=b)=>txt&&to.append(el('div',c,txt));
+    add(r.Von===r.Nach?r.Von:[r.Von,r.Nach].filter(Boolean).join(' nach '),'');
+    const field=(k,label=k,to=b)=>r[k]&&add(`${label}: ${r[k]}`,'m',to);
+    field('Dauer');field('Linie');field('Fz. Typ','Fahrzeugtyp');
+    if(r.Kommentare)add('Kommentare:\n'+r.Kommentare,'com');
+    const more=el('details','mehr');more.append(el('summary','','Details'));
+    for(const k of ['Gleis ab','Gleis an','ZUSI An','ZUSI Ist','ZUSI Ab'])field(k,k,more);
+    if(more.childElementCount>1)b.append(more);
+    s.append(el('span','nr m',r.Nr));
     s.append(t,b);list.append(s);
   }
   tick(true);
@@ -115,6 +220,7 @@ function tick(force){
   last=at;
 }
 $('file').onchange=async e=>{
+  if(!ABK)return;
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{
     const n=await parse(f);
@@ -130,5 +236,9 @@ setInterval(tick,15000);
 document.addEventListener('visibilitychange',()=>document.hidden||tick(true));
 navigator.serviceWorker?.register('sw.js');
 navigator.storage?.persist?.();
+try{$('var').value=localStorage.getItem('darstellung')||'a'}catch{}
+document.body.dataset.v=$('var').value;
+$('var').onchange=e=>{document.body.dataset.v=e.target.value;try{localStorage.setItem('darstellung',e.target.value)}catch{}};
+gate();
 render();
 </script></body></html>
