@@ -197,6 +197,25 @@ function times(d){
   const min=s=>{const m=s?.match(/(\d\d?):(\d\d)/);if(!m)return null;let v=+m[1]*60+ +m[2]+day;if(v+360<prev){day+=1440;v+=1440}prev=v;return base+v*6e4};
   return d.rows.map(r=>({a:min(r.Beginn),e:min(r.Ende)}));
 }
+// Welcher Dienst passt gerade? 1. laufend (bis 2 h nach Dienstende), 2. sonst der nächste, 3. sonst der zuletzt vergangene
+const PUFFER=2*36e5;
+function span(d){
+  const T=times(d),base=new Date(d.date+'T00:00').getTime();
+  const s=T.map(x=>x.a).filter(x=>x!=null),e=T.flatMap(x=>[x.e,x.a]).filter(x=>x!=null);
+  return s.length?{s:Math.min(...s),e:Math.max(...e)}:{s:base,e:base+864e5};
+}
+// Dienste nach Beginn sortieren: der älteste oben
+const sortAll=()=>all.sort((a,b)=>span(a).s-span(b).s||String(a.nr).localeCompare(String(b.nr)));
+function pickIndex(list){
+  const now=Date.now();let run=-1,rs=-Infinity,nxt=-1,ns=Infinity,past=-1,pe=-Infinity;
+  list.forEach((d,i)=>{
+    const {s,e}=span(d);
+    if(s<=now&&now<e+PUFFER){if(s>rs){rs=s;run=i}}
+    else if(s>now){if(s<ns){ns=s;nxt=i}}
+    else if(e>pe){pe=e;past=i}
+  });
+  return run>=0?run:nxt>=0?nxt:past>=0?past:0;
+}
 const WT=['So.','Mo.','Di.','Mi.','Do.','Fr.','Sa.'];
 const fmt=iso=>{const [y,m,d]=iso.split('-');return `${WT[new Date(+y,+m-1,+d).getDay()]}, ${d}.${m}.${y}`};
 const isoLocal=dt=>dt.toLocaleDateString('sv');
@@ -250,16 +269,21 @@ function render(){
 function tick(force){
   badge();
   const d=all[cur];if(!d)return;
-  const now=Date.now(),T=times(d),cards=document.querySelectorAll('.s');
+  const now=Date.now(),T=times(d),cards=document.querySelectorAll('.s'),{s}=span(d);
   let at=T.findIndex(x=>x.a<=now&&now<x.e),running=at>=0;
   if(!running)at=T.findIndex(x=>x.a>now);
+  // Dienst schon vorbei (noch im Puffer oder alle Dienste vorbei): Ziel ist die letzte Zeile
+  const target=!running&&at<0&&cards.length?cards.length-1:at;
   cards.forEach((c,i)=>{c.classList.toggle('now',running&&i===at);c.classList.toggle('next',!running&&i===at);c.classList.toggle('past',T[i].e!=null&&T[i].e<=now&&i!==at)});
-  if(at>=0&&(force||at!==last))cards[at].scrollIntoView({block:'center'});
-  last=at;
+  if(target>=0&&(force||target!==last)){
+    if(now<s)window.scrollTo({top:0}); // Dienst hat noch nicht begonnen: ganz nach oben, damit der Kommentar sichtbar bleibt
+    else cards[target].scrollIntoView({block:'center'});
+  }
+  last=target;
 }
 $('pickbtn').onclick=e=>{e.stopPropagation();if(!all.length)return;const o=$('picklist').hidden;$('picklist').hidden=!o;$('pickbtn').setAttribute('aria-expanded',String(o))};
 document.addEventListener('click',()=>{$('picklist').hidden=true;$('pickbtn').setAttribute('aria-expanded','false')});
-$('jump').onclick=()=>tick(true);
+$('jump').onclick=()=>{const i=pickIndex(all);if(all.length&&i!==cur){cur=i;render()}else tick(true)};
 $('var').value=store.get('darstellung')||'a';
 document.body.dataset.v=$('var').value;
 $('var').onchange=e=>{document.body.dataset.v=e.target.value;store.set('darstellung',e.target.value)};
@@ -270,7 +294,8 @@ $('file').onchange=async e=>{
   try{
     const n=await parse(f);
     if(!n.length)return alert('Keine Tabelle erkannt. Ist in der PDF Text markierbar?');
-    all=[...n,...all.filter(o=>!n.some(x=>x.nr===o.nr&&x.date===o.date))];cur=0;save();render();
+    const neu=n[pickIndex(n)];
+    all=[...n,...all.filter(o=>!n.some(x=>x.nr===o.nr&&x.date===o.date))];sortAll();cur=all.indexOf(neu);save();render();
   }catch(err){alert('PDF konnte nicht gelesen werden: '+err.message)}
 };
 // Löschen: erst Auswahl, dann jeweils eine Bestätigung per zweitem Tipp
@@ -283,13 +308,20 @@ function twoStep(btn,action){
 }
 $('del').onclick=()=>{if(all.length)$('delpanel').hidden=!$('delpanel').hidden};
 $('delno').onclick=()=>{$('delpanel').hidden=true};
-twoStep($('del1'),()=>{all.splice(cur,1);cur=0;save();$('delpanel').hidden=true;render()});
+twoStep($('del1'),()=>{all.splice(cur,1);cur=pickIndex(all);save();$('delpanel').hidden=true;render()});
 twoStep($('delall'),()=>{all=[];cur=0;save();$('delpanel').hidden=true;render()});
 setInterval(tick,15000);
-document.addEventListener('visibilitychange',()=>document.hidden||tick(true));
+// Kommt die App nach über einer Stunde Pause zurück, wird der passende Dienst neu gewählt
+let wegSeit=0;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){wegSeit=Date.now();return}
+  if(wegSeit&&Date.now()-wegSeit>36e5&&all.length){cur=pickIndex(all);render()}
+  wegSeit=0;tick(true);
+});
 try{navigator.serviceWorker?.register('sw.js').catch(()=>{})}catch{}
 try{navigator.storage?.persist?.().catch(()=>{})}catch{}
 //@@end
+sortAll();cur=pickIndex(all);
 gate();
 render();
 </script></body></html>
