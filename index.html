@@ -2,11 +2,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';img-src 'self';connect-src 'self';worker-src 'self'">
 <meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.webmanifest"><title>Meine Schicht</title>
+<script>try{var t=localStorage.getItem('design');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
-:root{color-scheme:light dark;--bg:#eef1f5;--card:#fff;--ink:#14233b;--mut:#5c6b82;--now:#6b3f1c}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1626;--card:#18253c;--ink:#eef2f8;--mut:#9fb0c9}}
+:root{color-scheme:light;--bg:#eef1f5;--card:#fff;--ink:#14233b;--mut:#5c6b82;--now:#6b3f1c}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d1626;--card:#18253c;--ink:#eef2f8;--mut:#9fb0c9}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--bg:#0d1626;--card:#18253c;--ink:#eef2f8;--mut:#9fb0c9}}
 body{hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:7 3 3;overflow-wrap:break-word;margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,sans-serif}
-header{position:sticky;top:0;z-index:10;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;gap:6px;align-items:center}
+header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:3px solid transparent;padding:calc(env(safe-area-inset-top) + 10px) 14px 7px;display:flex;gap:6px;align-items:center}
 button,select,.btn{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--mut);border-radius:8px;box-sizing:border-box;height:40px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 select{padding:0 8px;display:inline-block}
 main{padding:0 14px 60vh}
@@ -21,6 +23,20 @@ main{padding:0 14px 60vh}
 .badge{display:inline-flex;align-items:center;height:40px;padding:0 6px;border-radius:8px;font-weight:700;font-size:14px;white-space:nowrap}#jump{padding:0 8px}
 .heute{background:#2e7048;color:#e9f5ed}.nicht-heute{background:#96403f;color:#fbeceb}
 [hidden]{display:none!important}
+header.man.bar{border-bottom-color:#c57a2a}
+#tools>#del,#tools>label.btn{flex:1 1 0;min-width:0}
+#gear{flex:0 0 40px;width:40px;padding:0}
+#mode{width:100%}
+#mode.man{background:#6b3f1c;color:#f3e3cf;border-color:#c57a2a;font-weight:700}
+#sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+#sheet .panel{background:var(--bg);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px 14px calc(env(safe-area-inset-bottom) + 24px)}
+#sheet .ph{display:flex;align-items:center;justify-content:space-between}#sheet h2{margin:0;font-size:20px}
+.set{background:var(--card);border-radius:10px;padding:12px;margin:10px 0}.set h3{margin:0 0 4px;font-size:16px}.set p{margin:4px 0 8px;color:var(--mut);font-size:13px;line-height:1.4}
+.set .line{display:flex;align-items:center;gap:8px;margin:6px 0 10px}.chk{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:15px}
+input[type=checkbox]{width:22px;height:22px;flex:none;margin:0}
+input[type=number]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--mut);border-radius:8px;height:40px;width:92px;padding:0 8px;box-sizing:border-box}
+input:disabled{opacity:.45}
+.s{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .9s linear}.s.hold{transform:scale(.97)}
 #gate{padding:calc(env(safe-area-inset-top) + 40px) 22px}#gate h1{font-size:22px;margin:0 0 12px}#gate p{color:var(--mut);line-height:1.5}
 .s{display:grid;grid-template-columns:4.2em 1fr;gap:10px;background:var(--card);border-radius:10px;padding:12px;margin:8px 0}
 .t{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px}.m{color:var(--mut);font-size:14px}
@@ -43,11 +59,24 @@ main{padding:0 14px 60vh}
 details{margin:8px 0;white-space:pre-wrap}
 </style></head><body>
 <header id="top"><div class="dd"><button id="pickbtn" aria-haspopup="listbox" aria-expanded="false"><span id="picktxt">Dienst</span><svg width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d="M2 6l4-4 4 4M2 10l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="picklist" role="listbox" hidden></div></div><span id="datebadge" class="badge" hidden></span><button id="jump">Jetzt</button></header>
-<div id="tools"><label class="btn">PDF laden<input id="file" type="file" accept="application/pdf" hidden></label><label class="fld">Darstellung: <select id="var"><option value="a">Farbstreifen</option><option value="b">Hintergrund</option></select></label><button id="del">Löschen</button><label class="btn" for="abk">Abkürzungen</label>
-<div id="delpanel" hidden><button id="del1">Diesen Dienst löschen</button><button id="delall">Alle Dienste löschen</button><button id="delno">Abbrechen</button></div></div>
+<div id="tools"><label class="btn">PDF laden<input id="file" type="file" accept="application/pdf" hidden></label><button id="del">Dienst löschen</button><button id="gear" aria-label="Einstellungen" title="Einstellungen"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9.39 4.76 L10.05 1.89 L13.95 1.89 L14.61 4.76 L15.28 5.03 L17.78 3.47 L20.53 6.22 L18.97 8.72 L19.24 9.39 L22.11 10.05 L22.11 13.95 L19.24 14.61 L18.97 15.28 L20.53 17.78 L17.78 20.53 L15.28 18.97 L14.61 19.24 L13.95 22.11 L10.05 22.11 L9.39 19.24 L8.72 18.97 L6.22 20.53 L3.47 17.78 L5.03 15.28 L4.76 14.61 L1.89 13.95 L1.89 10.05 L4.76 9.39 L5.03 8.72 L3.47 6.22 L6.22 3.47 L8.72 5.03Z M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8Z"/></svg></button>
+<div id="delpanel" hidden><button id="del1">Diesen Dienst löschen</button><button id="delall">Alle Dienste löschen</button><button id="delno">Abbrechen</button></div>
+<button id="mode" aria-pressed="false">Automatischer Modus</button></div>
 <section id="gate" hidden><h1>Abkürzungsliste laden</h1><p>Die App startet nur mit deiner Excel-Liste der Abkürzungen (Spalte A: Abkürzung, Spalte B: Erklärung, Überschriften in Zeile 1). Die Liste wird einmalig geladen und nur auf diesem Gerät gespeichert.</p><label class="btn" for="abk">Excel-Datei wählen</label></section>
 <input type="file" id="abk" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
 <main id="list"></main>
+<div id="sheet" hidden role="dialog" aria-modal="true" aria-label="Einstellungen"><div class="panel">
+<div class="ph"><h2>Einstellungen</h2><button id="sheet-close" aria-label="Schließen">✕</button></div>
+<div class="set"><h3>Schichtinhaltsmarkierung</h3><p>Wie Zugfahrt, Gastfahrt und FB/FT hervorgehoben werden.</p><select id="var"><option value="a">Farbstreifen</option><option value="b">Hintergrund</option></select></div>
+<div class="set"><h3>Farbschema</h3><select id="s-theme"><option value="">Systemeinstellung des Geräts</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></div>
+<div class="set"><h3>Abkürzungstabelle ändern</h3><p>Neue Excel-Datei laden (Spalte A: Abkürzung, Spalte B: Erklärung). <span id="abkinfo"></span></p><label class="btn" for="abk">Excel-Datei wählen</label></div>
+<div class="set"><h3>Dienstwechsel</h3><p>Nach dem geplanten Dienstende bleibt der Dienst noch so lange sichtbar, dann wechselt die App automatisch zum nächsten geladenen Dienst. Das passiert nur, solange du nicht selbst einen anderen Dienst ausgewählt hast.</p>
+<div class="line"><input id="s-puffer" type="number" inputmode="numeric" min="0" max="2880"> Minuten nach Dienstende</div>
+<label class="chk"><input type="checkbox" id="s-ms"><span>Auch im manuellen Modus automatisch zum nächsten Dienst wechseln</span></label>
+<div class="line"><input id="s-msmin" type="number" inputmode="numeric" min="0" max="2880"> Minuten nach Dienstende</div>
+<label class="chk"><input type="checkbox" id="s-mb"><span>Manuellen Modus nach Dienstende automatisch beenden</span></label>
+<div class="line"><input id="s-mbmin" type="number" inputmode="numeric" min="0" max="2880"> Minuten nach Dienstende</div></div>
+</div></div>
 <script type="module">
 import * as pdfjs from './pdf.min.mjs';
 pdfjs.GlobalWorkerOptions.workerSrc='./pdf.worker.min.mjs';
@@ -60,6 +89,17 @@ const mem={},store={
 };
 let warned=false;
 const persist=(k,v)=>{if(!store.set(k,v)&&!warned){warned=true;alert('Speichern auf diesem Gerät ist nicht möglich. Die Daten bleiben nur bis zum Schließen der App erhalten.')}};
+// Einstellungen und Modus
+const DEF={puffer:120,manSwitch:false,manSwitchMin:240,manBack:false,manBackMin:60};
+const cfg={...DEF};
+try{Object.assign(cfg,JSON.parse(store.get('einstellungen'))||{})}catch{}
+let modus=store.get('modus')==='manuell'?'manuell':'auto';
+let manPos={};try{manPos=JSON.parse(store.get('manpos'))||{}}catch{}
+let follow=true; // zeigt die App den automatisch gewählten Dienst?
+const key=d=>d.nr+'|'+d.date;
+const saveCfg=()=>store.set('einstellungen',JSON.stringify(cfg));
+const saveMode=()=>{store.set('modus',modus);store.set('manpos',JSON.stringify(manPos))};
+const bufNow=()=>modus==='auto'?cfg.puffer:(cfg.manSwitch?cfg.manSwitchMin:Infinity);
 //@@state
 let all=[],cur=0,last=-1;
 try{all=JSON.parse(store.get('dienste'))||[]}catch{}
@@ -116,7 +156,7 @@ $('abk').onchange=async e=>{
     const m={},dup=[];
     for(const [a,b] of rows.slice(1)){if(!a||!b)continue;if(Object.hasOwn(m,a))dup.push(a);m[a]=b}
     if(!Object.keys(m).length)throw new Error('Keine Einträge gefunden.');
-    persist('abkuerzungen',JSON.stringify(m));
+    persist('abkuerzungen',JSON.stringify(m));store.set('abkdup',JSON.stringify([...new Set(dup)]));
     ABK=m;gate();render();
     alert(`${Object.keys(m).length} Abkürzungen geladen.`+(dup.length?`\nMehrfach vorhanden (letzter Eintrag gilt): ${[...new Set(dup)].join(', ')}`:''));
   }catch(err){alert('Liste konnte nicht geladen werden: '+err.message)}
@@ -198,7 +238,6 @@ function times(d){
   return d.rows.map(r=>({a:min(r.Beginn),e:min(r.Ende)}));
 }
 // Welcher Dienst passt gerade? 1. laufend (bis 2 h nach Dienstende), 2. sonst der nächste, 3. sonst der zuletzt vergangene
-const PUFFER=2*36e5;
 function span(d){
   const T=times(d),base=new Date(d.date+'T00:00').getTime();
   const s=T.map(x=>x.a).filter(x=>x!=null),e=T.flatMap(x=>[x.e,x.a]).filter(x=>x!=null);
@@ -206,11 +245,11 @@ function span(d){
 }
 // Dienste nach Beginn sortieren: der älteste oben
 const sortAll=()=>all.sort((a,b)=>span(a).s-span(b).s||String(a.nr).localeCompare(String(b.nr)));
-function pickIndex(list){
+function pickIndex(list,buf=bufNow()){
   const now=Date.now();let run=-1,rs=-Infinity,nxt=-1,ns=Infinity,past=-1,pe=-Infinity;
   list.forEach((d,i)=>{
     const {s,e}=span(d);
-    if(s<=now&&now<e+PUFFER){if(s>rs){rs=s;run=i}}
+    if(s<=now&&now<e+buf*6e4){if(s>rs){rs=s;run=i}}
     else if(s>now){if(s<ns){ns=s;nxt=i}}
     else if(e>pe){pe=e;past=i}
   });
@@ -234,14 +273,14 @@ function render(){
   $('picktxt').textContent=d?`Dienst ${d.nr}`:'Dienst';
   $('picklist').replaceChildren(...all.map((x,i)=>{
     const b=el('button','opt'+(i===cur?' sel':''),`Dienst ${x.nr} · ${label(x)}`);
-    b.setAttribute('role','option');b.onclick=()=>{cur=i;render()};return b}));
+    b.setAttribute('role','option');b.onclick=()=>{cur=i;follow=(i===pickIndex(all));render()};return b}));
   badge();
   if(!d){list.append(el('p','','Noch kein Dienst gespeichert. Tippe auf „PDF laden“.'));return}
   const kopf=el('div','dk');kopf.append(el('div','',`Dienst-Nr.: ${d.nr}`),el('div','',label(d)));
   if(d.comment)kopf.append(el('div','',`Kommentar: ${d.comment}`));
   list.append(kopf);
   const info=el('details','m');info.append(el('summary','','Dienstdaten'),d.info);list.append(info);
-  for(const r of d.rows){
+  for(const [idx,r] of d.rows.entries()){
     const art={'Zugft.':'zug','Gf':'gf','FB':'fb','FT':'fb','FB/FT':'fb'}[r['Tätigkeit']];
     const s=el('div',art?'s k-'+art:'s'),t=el('div','t',r.Beginn||''),b=el('div','');
     t.append(el('div','m',r.Ende||''));
@@ -262,32 +301,119 @@ function render(){
     for(const k of ['Gleis ab','Gleis an','ZUSI An','ZUSI Ist','ZUSI Ab'])field(k,k,more);
     if(more.childElementCount>1)b.append(more);
     s.append(el('span','nr m',r.Nr));
-    s.append(t,b);list.append(s);
+    s.append(t,b);longPress(s,idx);list.append(s);
   }
   tick(true);
 }
+function autoRow(d){
+  const now=Date.now(),T=times(d);
+  let at=T.findIndex(x=>x.a<=now&&now<x.e);const running=at>=0;
+  if(!running)at=T.findIndex(x=>x.a>now);
+  return {at,running,ended:!running&&at<0&&T.length>0};
+}
+function updateModeUI(){
+  $('mode').textContent=modus==='auto'?'Automatischer Modus':'Manueller Modus';
+  $('mode').classList.toggle('man',modus==='manuell');$('mode').setAttribute('aria-pressed',String(modus==='manuell'));
+  $('top').classList.toggle('man',modus==='manuell');updateBar();
+}
+// Orange Linie nur, wenn der Modus-Knopf aus dem Bild gescrollt ist
+function updateBar(){$('top').classList.toggle('bar',$('mode').getBoundingClientRect().bottom<=$('top').getBoundingClientRect().bottom)}
+addEventListener('scroll',updateBar,{passive:true});addEventListener('resize',updateBar);
+// Manueller Modus endet automatisch (Opt-in): X Minuten nach geplantem Dienstende
+function expireManual(){
+  if(modus!=='manuell'||!cfg.manBack)return false;
+  const now=Date.now();let ch=false;
+  for(const k of Object.keys(manPos)){
+    const d=all.find(x=>key(x)===k);
+    if(!d||now>=span(d).e+cfg.manBackMin*6e4){delete manPos[k];ch=true}
+  }
+  if(Object.keys(manPos).length===0){modus='auto';ch=true}
+  if(ch){saveMode();updateModeUI()}
+  return ch&&modus==='auto';
+}
+// Zum nächsten Dienst wechseln, wenn der angezeigte Dienst (automatisch gewählt) lange genug vorbei ist
+function autoSwitch(){
+  const d=all[cur];if(!d||!follow)return false;
+  const buf=modus==='auto'?cfg.puffer:(cfg.manSwitch?cfg.manSwitchMin:null);
+  if(buf==null||Date.now()<span(d).e+buf*6e4)return false;
+  const i=pickIndex(all,buf);if(i===cur)return false;
+  cur=i;
+  if(modus==='manuell'){const n=all[i],a=autoRow(n);manPos[key(n)]=a.ended?n.rows.length-1:Math.max(a.at,0);saveMode()}
+  render();return true;
+}
 function tick(force){
+  if(expireManual())force=true;
+  if(autoSwitch())return;
   badge();
   const d=all[cur];if(!d)return;
   const now=Date.now(),T=times(d),cards=document.querySelectorAll('.s'),{s}=span(d);
-  let at=T.findIndex(x=>x.a<=now&&now<x.e),running=at>=0;
-  if(!running)at=T.findIndex(x=>x.a>now);
-  // Dienst schon vorbei (noch im Puffer oder alle Dienste vorbei): Ziel ist die letzte Zeile
-  const target=!running&&at<0&&cards.length?cards.length-1:at;
-  cards.forEach((c,i)=>{c.classList.toggle('now',running&&i===at);c.classList.toggle('next',!running&&i===at);c.classList.toggle('past',T[i].e!=null&&T[i].e<=now&&i!==at)});
+  const man=modus==='manuell'?manPos[key(d)]:undefined;
+  let at,running,ended=false;
+  if(man!=null&&man<cards.length){at=man;running=true}
+  else{const a=autoRow(d);at=a.at;running=a.running;ended=a.ended}
+  // Dienst schon vorbei: Ziel ist die letzte Zeile
+  const target=ended?cards.length-1:at;
+  cards.forEach((c,i)=>{
+    c.classList.toggle('now',running&&i===at);c.classList.toggle('next',!running&&!ended&&i===at);
+    c.classList.toggle('past',man!=null&&running?i<at:(T[i].e!=null&&T[i].e<=now&&i!==at));
+  });
   if(target>=0&&(force||target!==last)){
-    if(now<s)window.scrollTo({top:0}); // Dienst hat noch nicht begonnen: ganz nach oben, damit der Kommentar sichtbar bleibt
+    if(now<s&&!(man!=null&&running))window.scrollTo({top:0}); // Dienst noch nicht begonnen: ganz nach oben, damit der Kommentar sichtbar bleibt
     else cards[target].scrollIntoView({block:'center'});
   }
   last=target;
 }
+// Zeile 1 Sekunde gedrückt halten = manuell festlegen
+function setManual(i){
+  const d=all[cur];if(!d)return;
+  modus='manuell';manPos[key(d)]=i;saveMode();updateModeUI();last=i;tick(false);
+}
+function longPress(card,i){
+  let t=0,sx=0,sy=0,fired=false;
+  const stop=()=>{if(t){clearTimeout(t);t=0}card.classList.remove('hold')};
+  card.addEventListener('pointerdown',e=>{
+    if(e.button>0)return;fired=false;sx=e.clientX;sy=e.clientY;card.classList.add('hold');
+    t=setTimeout(()=>{t=0;fired=true;card.classList.remove('hold');setManual(i)},1000);
+  });
+  card.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-sx,e.clientY-sy)>10)stop()});
+  for(const ev of ['pointerup','pointercancel','pointerleave'])card.addEventListener(ev,stop);
+  card.addEventListener('contextmenu',e=>e.preventDefault());
+  card.addEventListener('click',e=>{if(fired){e.stopPropagation();e.preventDefault();fired=false}},true);
+}
+$('mode').onclick=()=>{
+  const d=all[cur];
+  if(modus==='auto'){
+    modus='manuell';
+    if(d){const a=autoRow(d),p=a.ended?d.rows.length-1:Math.max(a.at,0);manPos[key(d)]=p;last=p}
+    saveMode();updateModeUI();tick(false);
+  }else{modus='auto';manPos={};saveMode();updateModeUI();tick(true)}
+};
+// Einstellungen
+function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dark')r.dataset.theme=t;else delete r.dataset.theme}
+function fillSettings(){
+  $('s-theme').value=store.get('design')||'';
+  $('s-puffer').value=cfg.puffer;
+  $('s-ms').checked=cfg.manSwitch;$('s-msmin').value=cfg.manSwitchMin;$('s-msmin').disabled=!cfg.manSwitch;
+  $('s-mb').checked=cfg.manBack;$('s-mbmin').value=cfg.manBackMin;$('s-mbmin').disabled=!cfg.manBack;
+  let dp=[];try{dp=JSON.parse(store.get('abkdup'))||[]}catch{}
+  $('abkinfo').textContent=ABK?`Aktuell: ${Object.keys(ABK).length} Einträge.`+(dp.length?` ⚠ Mehrfach in der Tabelle: ${dp.join(', ')} (es gilt jeweils der letzte Eintrag).`:''):'';
+}
+const minutes=(el,alt)=>{const v=parseInt(el.value,10);return Number.isFinite(v)&&v>=0?Math.min(v,2880):alt};
+$('gear').onclick=()=>{fillSettings();$('sheet').hidden=false};
+$('sheet-close').onclick=()=>{$('sheet').hidden=true};
+$('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').hidden=true};
+$('s-theme').onchange=e=>{store.set('design',e.target.value);applyTheme(e.target.value)};
+for(const [id,k] of [['s-puffer','puffer'],['s-msmin','manSwitchMin'],['s-mbmin','manBackMin']])
+  $(id).onchange=e=>{cfg[k]=minutes(e.target,cfg[k]);e.target.value=cfg[k];saveCfg();tick()};
+$('s-ms').onchange=e=>{cfg.manSwitch=e.target.checked;$('s-msmin').disabled=!cfg.manSwitch;saveCfg();tick()};
+$('s-mb').onchange=e=>{cfg.manBack=e.target.checked;$('s-mbmin').disabled=!cfg.manBack;saveCfg();tick()};
 $('pickbtn').onclick=e=>{e.stopPropagation();if(!all.length)return;const o=$('picklist').hidden;$('picklist').hidden=!o;$('pickbtn').setAttribute('aria-expanded',String(o))};
 document.addEventListener('click',()=>{$('picklist').hidden=true;$('pickbtn').setAttribute('aria-expanded','false')});
-$('jump').onclick=()=>{const i=pickIndex(all);if(all.length&&i!==cur){cur=i;render()}else tick(true)};
+$('jump').onclick=()=>{follow=true;const i=pickIndex(all);if(all.length&&i!==cur){cur=i;render()}else tick(true)};
 $('var').value=store.get('darstellung')||'a';
 document.body.dataset.v=$('var').value;
 $('var').onchange=e=>{document.body.dataset.v=e.target.value;store.set('darstellung',e.target.value)};
-//@@live
+//@@nopreview
 $('file').onchange=async e=>{
   if(!ABK)return;
   const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -295,9 +421,10 @@ $('file').onchange=async e=>{
     const n=await parse(f);
     if(!n.length)return alert('Keine Tabelle erkannt. Ist in der PDF Text markierbar?');
     const neu=n[pickIndex(n)];
-    all=[...n,...all.filter(o=>!n.some(x=>x.nr===o.nr&&x.date===o.date))];sortAll();cur=all.indexOf(neu);save();render();
+    all=[...n,...all.filter(o=>!n.some(x=>x.nr===o.nr&&x.date===o.date))];sortAll();cur=all.indexOf(neu);follow=true;save();render();
   }catch(err){alert('PDF konnte nicht gelesen werden: '+err.message)}
 };
+//@@end
 // Löschen: erst Auswahl, dann jeweils eine Bestätigung per zweitem Tipp
 function twoStep(btn,action){
   const label=btn.textContent;let t=0;
@@ -308,19 +435,21 @@ function twoStep(btn,action){
 }
 $('del').onclick=()=>{if(all.length)$('delpanel').hidden=!$('delpanel').hidden};
 $('delno').onclick=()=>{$('delpanel').hidden=true};
-twoStep($('del1'),()=>{all.splice(cur,1);cur=pickIndex(all);save();$('delpanel').hidden=true;render()});
-twoStep($('delall'),()=>{all=[];cur=0;save();$('delpanel').hidden=true;render()});
+twoStep($('del1'),()=>{if(all[cur])delete manPos[key(all[cur])];all.splice(cur,1);cur=pickIndex(all);follow=true;saveMode();save();$('delpanel').hidden=true;render()});
+twoStep($('delall'),()=>{all=[];cur=0;manPos={};follow=true;saveMode();save();$('delpanel').hidden=true;render()});
 setInterval(tick,15000);
 // Kommt die App nach über einer Stunde Pause zurück, wird der passende Dienst neu gewählt
 let wegSeit=0;
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){wegSeit=Date.now();return}
-  if(wegSeit&&Date.now()-wegSeit>36e5&&all.length){cur=pickIndex(all);render()}
+  if(wegSeit&&Date.now()-wegSeit>36e5&&all.length){cur=pickIndex(all);follow=true;render()}
   wegSeit=0;tick(true);
 });
+//@@nopreview
 try{navigator.serviceWorker?.register('sw.js').catch(()=>{})}catch{}
 try{navigator.storage?.persist?.().catch(()=>{})}catch{}
 //@@end
+applyTheme(store.get('design')||'');updateModeUI();
 sortAll();cur=pickIndex(all);
 gate();
 render();
