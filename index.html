@@ -35,6 +35,7 @@ header.man.bar{border-bottom-color:#c57a2a}
 .fz.k-zug{border-left-color:#3b82f6}.fz.k-gf{border-left-color:#14b8a6}.fz.k-fb{border-left-color:#a855f7}
 .fz .h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.fz .zn{font-size:24px;font-weight:700}.fz .ta{font-weight:700;color:var(--mut)}.fz .du{color:var(--mut);white-space:nowrap}
 .fz .z{display:grid;grid-template-columns:auto 1fr;column-gap:12px;margin-top:4px}.fz .z b{font-variant-numeric:tabular-nums}.fz .li{color:var(--mut);font-size:14px;margin-top:4px}
+.ver{text-align:center;font-size:12px;color:var(--mut);opacity:.6;margin:14px 0 0}
 .set{background:var(--card);border-radius:10px;padding:12px;margin:10px 0}.set h3{margin:0 0 4px;font-size:16px}.set p{margin:4px 0 8px;color:var(--mut);font-size:13px;line-height:1.4}
 .set .line{display:flex;align-items:center;gap:8px;margin:6px 0 10px}.chk{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:15px}
 input[type=checkbox]{width:22px;height:22px;flex:none;margin:0}
@@ -81,6 +82,7 @@ details{margin:8px 0;white-space:pre-wrap}
 <div class="line"><input id="s-msmin" type="number" inputmode="numeric" min="0" max="2880"> Minuten nach Dienstende</div>
 <label class="chk"><input type="checkbox" id="s-mb"><span>Manuellen Modus nach Dienstende automatisch beenden</span></label>
 <div class="line"><input id="s-mbmin" type="number" inputmode="numeric" min="0" max="2880"> Minuten nach Dienstende</div></div>
+<p class="ver">Version 1.0.10</p>
 </div></div>
 <script type="module">
 import * as pdfjs from './pdf.min.mjs';
@@ -325,8 +327,10 @@ function updateModeUI(){
 // Zeile 2 an die Spaltenbreiten der Kopfzeile anpassen (Dienstauswahl | Datum | Jetzt)
 function syncCols(){
   const w=e=>e.getBoundingClientRect().width,t=$('tools').style;
-  t.setProperty('--c1',w(document.querySelector('#top .dd'))+'px');
-  t.setProperty('--c2',Math.max(w($('datebadge')),40)+'px');
+  // Ohne Datumsfeld (kein Dienst geladen) bekommt „Fahrtenübersicht“ 40 px und die ersten beiden Knöpfe werden entsprechend schmaler
+  const nb=$('datebadge').hidden;
+  t.setProperty('--c1',(w(document.querySelector('#top .dd'))-(nb?46:0))+'px');
+  t.setProperty('--c2',(nb?40:w($('datebadge')))+'px');
   t.setProperty('--c3',w($('jump'))+'px');
 }
 if(window.ResizeObserver){const ro=new ResizeObserver(syncCols);for(const e of [document.querySelector('#top .dd'),$('datebadge'),$('jump')])ro.observe(e)}
