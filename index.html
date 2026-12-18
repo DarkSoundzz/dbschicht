@@ -11,10 +11,10 @@ body{hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:7 3 3;overflow-wrap
 header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:3px solid transparent;padding:calc(env(safe-area-inset-top) + 10px) 14px 7px;display:flex;gap:6px;align-items:center}
 button,select,.btn{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--mut);border-radius:8px;box-sizing:border-box;height:40px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 select{padding:0 8px;display:inline-block}
-main{padding:0 14px 60vh}
-#tools{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 8px}
+main{padding:0 14px calc(env(safe-area-inset-bottom) + 14px)}
+#tools{--c1:50%;--c2:100px;--c3:64px;display:grid;grid-template-columns:calc((var(--c1) - 6px)/2) calc((var(--c1) - 6px)/2) var(--c2) var(--c3);gap:6px;padding:0 14px 8px}
 .fld{display:inline-flex;align-items:center;gap:6px;height:40px}
-#delpanel{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}
+#delpanel{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#delpanel[hidden]{display:none}#delpanel button{height:56px;padding:4px 6px;white-space:normal;text-align:center;line-height:1.2;font-size:15px}
 .dd{position:relative;flex:1;min-width:0}
 #pickbtn{width:100%;justify-content:space-between;padding:0 10px}#picktxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #picklist{position:absolute;top:calc(100% + 4px);left:0;min-width:100%;max-height:50vh;overflow:auto;background:var(--card);border:1px solid var(--mut);border-radius:8px;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.35)}
@@ -24,13 +24,17 @@ main{padding:0 14px 60vh}
 .heute{background:#2e7048;color:#e9f5ed}.nicht-heute{background:#96403f;color:#fbeceb}
 [hidden]{display:none!important}
 header.man.bar{border-bottom-color:#c57a2a}
-#tools>#del,#tools>label.btn{flex:1 1 0;min-width:0}
-#gear{flex:0 0 40px;width:40px;padding:0}
-#mode{width:100%}
+#tools>#del,#tools>label.btn{min-width:0}
+#gear{padding:0}
+#mode{grid-column:1/-1}
 #mode.man{background:#6b3f1c;color:#f3e3cf;border-color:#c57a2a;font-weight:700}
-#sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
-#sheet .panel{background:var(--bg);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px 14px calc(env(safe-area-inset-bottom) + 24px)}
-#sheet .ph{display:flex;align-items:center;justify-content:space-between}#sheet h2{margin:0;font-size:20px}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;box-sizing:border-box;padding-top:calc(env(safe-area-inset-top) + 12px)}
+.ov .panel{background:var(--bg);width:100%;max-width:560px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box;border-radius:16px 16px 0 0;padding:14px 14px calc(env(safe-area-inset-bottom) + 24px)}
+.ov .ph{position:sticky;top:-14px;z-index:2;display:flex;align-items:center;justify-content:space-between;margin:-14px -14px 0;padding:14px;background:var(--bg)}.ov h2{margin:0;font-size:20px}
+.fz{background:var(--card);border-radius:10px;padding:10px 12px;margin:8px 0;border-left:7px solid var(--mut)}
+.fz.k-zug{border-left-color:#3b82f6}.fz.k-gf{border-left-color:#14b8a6}.fz.k-fb{border-left-color:#a855f7}
+.fz .h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.fz .zn{font-size:24px;font-weight:700}.fz .ta{font-weight:700;color:var(--mut)}.fz .du{color:var(--mut);white-space:nowrap}
+.fz .z{display:grid;grid-template-columns:auto 1fr;column-gap:12px;margin-top:4px}.fz .z b{font-variant-numeric:tabular-nums}.fz .li{color:var(--mut);font-size:14px;margin-top:4px}
 .set{background:var(--card);border-radius:10px;padding:12px;margin:10px 0}.set h3{margin:0 0 4px;font-size:16px}.set p{margin:4px 0 8px;color:var(--mut);font-size:13px;line-height:1.4}
 .set .line{display:flex;align-items:center;gap:8px;margin:6px 0 10px}.chk{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:15px}
 input[type=checkbox]{width:22px;height:22px;flex:none;margin:0}
@@ -59,13 +63,14 @@ input:disabled{opacity:.45}
 details{margin:8px 0;white-space:pre-wrap}
 </style></head><body>
 <header id="top"><div class="dd"><button id="pickbtn" aria-haspopup="listbox" aria-expanded="false"><span id="picktxt">Dienst</span><svg width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d="M2 6l4-4 4 4M2 10l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="picklist" role="listbox" hidden></div></div><span id="datebadge" class="badge" hidden></span><button id="jump">Jetzt</button></header>
-<div id="tools"><label class="btn">PDF laden<input id="file" type="file" accept="application/pdf" hidden></label><button id="del">Dienst löschen</button><button id="gear" aria-label="Einstellungen" title="Einstellungen"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9.39 4.76 L10.05 1.89 L13.95 1.89 L14.61 4.76 L15.28 5.03 L17.78 3.47 L20.53 6.22 L18.97 8.72 L19.24 9.39 L22.11 10.05 L22.11 13.95 L19.24 14.61 L18.97 15.28 L20.53 17.78 L17.78 20.53 L15.28 18.97 L14.61 19.24 L13.95 22.11 L10.05 22.11 L9.39 19.24 L8.72 18.97 L6.22 20.53 L3.47 17.78 L5.03 15.28 L4.76 14.61 L1.89 13.95 L1.89 10.05 L4.76 9.39 L5.03 8.72 L3.47 6.22 L6.22 3.47 L8.72 5.03Z M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8Z"/></svg></button>
+<div id="tools"><label class="btn" aria-label="PDF laden" title="PDF laden"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3h9.5l5 5v13h-14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="18" cy="6" r="5" fill="#2e9e5b"/><path d="M15.5 6h5M18 3.5v5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><input id="file" type="file" accept="application/pdf" hidden></label><button id="del" aria-label="Dienst löschen" title="Dienst löschen"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3h9.5l5 5v13h-14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="18" cy="6" r="5" fill="#d64545"/><path d="M15.5 6h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></button><button id="fahrt" aria-label="Fahrtenübersicht" title="Fahrtenübersicht"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".5"/><circle cx="5" cy="5" r="2.3" fill="currentColor" opacity=".65"/><circle cx="5" cy="12" r="2.3" fill="#f5b800"/><circle cx="5" cy="19" r="2.3" fill="currentColor" opacity=".65"/><path d="M10.5 5h10.5M10.5 19h10.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".65"/><path d="M10.5 12h10.5" stroke="#f5b800" stroke-width="2.4" stroke-linecap="round"/></svg></button><button id="gear" aria-label="Einstellungen" title="Einstellungen"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9.39 4.76 L10.05 1.89 L13.95 1.89 L14.61 4.76 L15.28 5.03 L17.78 3.47 L20.53 6.22 L18.97 8.72 L19.24 9.39 L22.11 10.05 L22.11 13.95 L19.24 14.61 L18.97 15.28 L20.53 17.78 L17.78 20.53 L15.28 18.97 L14.61 19.24 L13.95 22.11 L10.05 22.11 L9.39 19.24 L8.72 18.97 L6.22 20.53 L3.47 17.78 L5.03 15.28 L4.76 14.61 L1.89 13.95 L1.89 10.05 L4.76 9.39 L5.03 8.72 L3.47 6.22 L6.22 3.47 L8.72 5.03Z M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8Z"/></svg></button>
 <div id="delpanel" hidden><button id="del1">Diesen Dienst löschen</button><button id="delall">Alle Dienste löschen</button><button id="delno">Abbrechen</button></div>
 <button id="mode" aria-pressed="false">Automatischer Modus</button></div>
 <section id="gate" hidden><h1>Abkürzungsliste laden</h1><p>Die App startet nur mit deiner Excel-Liste der Abkürzungen (Spalte A: Abkürzung, Spalte B: Erklärung, Überschriften in Zeile 1). Die Liste wird einmalig geladen und nur auf diesem Gerät gespeichert.</p><label class="btn" for="abk">Excel-Datei wählen</label></section>
 <input type="file" id="abk" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
 <main id="list"></main>
-<div id="sheet" hidden role="dialog" aria-modal="true" aria-label="Einstellungen"><div class="panel">
+<div id="fahrten" class="ov" hidden role="dialog" aria-modal="true" aria-label="Fahrtenübersicht"><div class="panel"><div class="ph"><h2 id="ftitle">Fahrtenübersicht</h2><button id="fahrten-close" aria-label="Schließen">✕</button></div><div id="fbody"></div></div></div>
+<div id="sheet" class="ov" hidden role="dialog" aria-modal="true" aria-label="Einstellungen"><div class="panel">
 <div class="ph"><h2>Einstellungen</h2><button id="sheet-close" aria-label="Schließen">✕</button></div>
 <div class="set"><h3>Schichtinhaltsmarkierung</h3><p>Wie Zugfahrt, Gastfahrt und FB/FT hervorgehoben werden.</p><select id="var"><option value="a">Farbstreifen</option><option value="b">Hintergrund</option></select></div>
 <div class="set"><h3>Farbschema</h3><select id="s-theme"><option value="">Systemeinstellung des Geräts</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></div>
@@ -317,7 +322,16 @@ function updateModeUI(){
   $('top').classList.toggle('man',modus==='manuell');updateBar();
 }
 // Orange Linie nur, wenn der Modus-Knopf aus dem Bild gescrollt ist
-function updateBar(){$('top').classList.toggle('bar',$('mode').getBoundingClientRect().bottom<=$('top').getBoundingClientRect().bottom)}
+// Zeile 2 an die Spaltenbreiten der Kopfzeile anpassen (Dienstauswahl | Datum | Jetzt)
+function syncCols(){
+  const w=e=>e.getBoundingClientRect().width,t=$('tools').style;
+  t.setProperty('--c1',w(document.querySelector('#top .dd'))+'px');
+  t.setProperty('--c2',Math.max(w($('datebadge')),40)+'px');
+  t.setProperty('--c3',w($('jump'))+'px');
+}
+if(window.ResizeObserver){const ro=new ResizeObserver(syncCols);for(const e of [document.querySelector('#top .dd'),$('datebadge'),$('jump')])ro.observe(e)}
+addEventListener('resize',syncCols);
+function updateBar(){if(locked)return;$('top').classList.toggle('bar',$('mode').getBoundingClientRect().bottom<=$('top').getBoundingClientRect().bottom)}
 addEventListener('scroll',updateBar,{passive:true});addEventListener('resize',updateBar);
 // Manueller Modus endet automatisch (Opt-in): X Minuten nach geplantem Dienstende
 function expireManual(){
@@ -357,6 +371,7 @@ function tick(force){
     c.classList.toggle('now',running&&i===at);c.classList.toggle('next',!running&&!ended&&i===at);
     c.classList.toggle('past',man!=null&&running?i<at:(T[i].e!=null&&T[i].e<=now&&i!==at));
   });
+  if(locked)return; // Fenster offen: Hintergrund nicht bewegen
   if(target>=0&&(force||target!==last)){
     if(now<s&&!(man!=null&&running))window.scrollTo({top:0}); // Dienst noch nicht begonnen: ganz nach oben, damit der Kommentar sichtbar bleibt
     else cards[target].scrollIntoView({block:'center'});
@@ -399,9 +414,37 @@ function fillSettings(){
   $('abkinfo').textContent=ABK?`Aktuell: ${Object.keys(ABK).length} Einträge.`+(dp.length?` ⚠ Mehrfach in der Tabelle: ${dp.join(', ')} (es gilt jeweils der letzte Eintrag).`:''):'';
 }
 const minutes=(el,alt)=>{const v=parseInt(el.value,10);return Number.isFinite(v)&&v>=0?Math.min(v,2880):alt};
-$('gear').onclick=()=>{fillSettings();$('sheet').hidden=false};
-$('sheet-close').onclick=()=>{$('sheet').hidden=true};
-$('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').hidden=true};
+// Hintergrund einfrieren, solange ein Fenster offen ist (iOS scrollt sonst das Grundbild mit)
+let locked=false,lockY=0;
+function lock(){if(locked)return;lockY=scrollY;locked=true;const b=document.body.style;b.position='fixed';b.top=`-${lockY}px`;b.left=b.right='0'}
+function unlock(){if(!locked)return;const b=document.body.style;b.position=b.top=b.left=b.right='';locked=false;scrollTo(0,lockY);updateBar()}
+function openOv(id){$(id).hidden=false;lock()}
+function closeOv(id){$(id).hidden=true;if($('sheet').hidden&&$('fahrten').hidden)unlock();tick()}
+for(const id of ['sheet','fahrten']){
+  $(id).addEventListener('touchmove',e=>{if(!e.target.closest('.panel'))e.preventDefault()},{passive:false});
+  $(id).onclick=e=>{if(e.target===$(id))closeOv(id)};
+}
+$('gear').onclick=()=>{fillSettings();openOv('sheet')};
+$('sheet-close').onclick=()=>closeOv('sheet');
+$('fahrten-close').onclick=()=>closeOv('fahrten');
+// Fahrtenübersicht: alle Gf, FB, FT, FB/FT und Zugft. des angezeigten Dienstes
+const FART={'Zugft.':'zug','Gf':'gf','FB':'fb','FT':'fb','FB/FT':'fb'};
+function fillFahrten(){
+  const d=all[cur],body=$('fbody');body.replaceChildren();
+  $('ftitle').textContent=d?`Fahrtenübersicht · Dienst ${d.nr}`:'Fahrtenübersicht';
+  const fz=d?d.rows.filter(r=>FART[r['Tätigkeit']]):[];
+  if(!fz.length){body.append(el('p','','Keine Fahrten in diesem Dienst.'));return}
+  for(const r of fz){
+    const k=r['Tätigkeit'],c=el('div','fz k-'+FART[k]),hd=el('div','h'),l=el('div','');
+    if(r.Netzzugnummer)l.append(el('span','zn',r.Netzzugnummer),el('span','ta','  '+k));else l.append(el('span','zn',k));
+    hd.append(l);if(r.Dauer)hd.append(el('span','du','Dauer '+r.Dauer));
+    const z=el('div','z');
+    z.append(el('b','',r.Beginn||'–'),el('span','',r.Von||'–'),el('b','',r.Ende||'–'),el('span','',r.Nach||'–'));
+    c.append(hd,z);if(r.Linie)c.append(el('div','li','Linie '+r.Linie));
+    body.append(c);
+  }
+}
+$('fahrt').onclick=()=>{fillFahrten();openOv('fahrten');$('fahrten').querySelector('.panel').scrollTop=0};
 $('s-theme').onchange=e=>{store.set('design',e.target.value);applyTheme(e.target.value)};
 for(const [id,k] of [['s-puffer','puffer'],['s-msmin','manSwitchMin'],['s-mbmin','manBackMin']])
   $(id).onchange=e=>{cfg[k]=minutes(e.target,cfg[k]);e.target.value=cfg[k];saveCfg();tick()};
@@ -449,7 +492,7 @@ document.addEventListener('visibilitychange',()=>{
 try{navigator.serviceWorker?.register('sw.js').catch(()=>{})}catch{}
 try{navigator.storage?.persist?.().catch(()=>{})}catch{}
 //@@end
-applyTheme(store.get('design')||'');updateModeUI();
+applyTheme(store.get('design')||'');updateModeUI();syncCols();
 sortAll();cur=pickIndex(all);
 gate();
 render();
