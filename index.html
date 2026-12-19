@@ -8,11 +8,12 @@
 :root[data-theme=dark]{color-scheme:dark;--bg:#0d1626;--card:#18253c;--ink:#eef2f8;--mut:#9fb0c9}
 @media(prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--bg:#0d1626;--card:#18253c;--ink:#eef2f8;--mut:#9fb0c9}}
 body{hyphens:auto;-webkit-hyphens:auto;hyphenate-limit-chars:7 3 3;overflow-wrap:break-word;margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,sans-serif}
-header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:3px solid transparent;padding:calc(env(safe-area-inset-top) + 10px) 14px 7px;display:flex;gap:6px;align-items:center}
+header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:3px solid transparent;padding:calc(env(safe-area-inset-top) + 10px) 14px 3px;display:flex;gap:6px;align-items:center}
 button,select,.btn{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--mut);border-radius:8px;box-sizing:border-box;height:40px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 select{padding:0 8px;display:inline-block}
 main{padding:0 14px calc(env(safe-area-inset-bottom) + 14px)}
-#tools{--c1:50%;--c2:100px;--c3:64px;display:grid;grid-template-columns:calc((var(--c1) - 6px)/2) calc((var(--c1) - 6px)/2) var(--c2) var(--c3);gap:6px;padding:0 14px 8px}
+#tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 14px 6px}
+#bar3{--c1:50%;--c2:100px;--c3:64px;--hh:60px;position:sticky;top:var(--hh);z-index:9;background:var(--bg);display:grid;grid-template-columns:var(--c1) calc((var(--c2) - 6px)/2) calc((var(--c2) - 6px)/2) var(--c3);gap:6px;padding:0 14px 7px}
 .fld{display:inline-flex;align-items:center;gap:6px;height:40px}
 #delpanel{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#delpanel[hidden]{display:none}#delpanel button{height:56px;padding:4px 6px;white-space:normal;text-align:center;line-height:1.2;font-size:15px}
 .dd{position:relative;flex:1;min-width:0}
@@ -26,7 +27,7 @@ main{padding:0 14px calc(env(safe-area-inset-bottom) + 14px)}
 header.man.bar{border-bottom-color:#c57a2a}
 #tools>#del,#tools>label.btn{min-width:0}
 #gear{padding:0}
-#mode{grid-column:1/-1}
+#mode{min-width:0;padding:0 6px;white-space:nowrap;font-size:15px}
 #mode.man{background:#6b3f1c;color:#f3e3cf;border-color:#c57a2a;font-weight:700}
 .ov{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;box-sizing:border-box;padding-top:calc(env(safe-area-inset-top) + 12px)}
 .ov .panel{background:var(--bg);width:100%;max-width:560px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box;border-radius:16px 16px 0 0;padding:14px 14px calc(env(safe-area-inset-bottom) + 24px)}
@@ -35,6 +36,22 @@ header.man.bar{border-bottom-color:#c57a2a}
 .fz.k-zug{border-left-color:#3b82f6}.fz.k-gf{border-left-color:#14b8a6}.fz.k-fb{border-left-color:#a855f7}
 .fz .h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.fz .zn{font-size:24px;font-weight:700}.fz .ta{font-weight:700;color:var(--mut)}.fz .du{color:var(--mut);white-space:nowrap}
 .fz .z{display:grid;grid-template-columns:auto 1fr;column-gap:12px;margin-top:4px}.fz .z b{font-variant-numeric:tabular-nums}.fz .li{color:var(--mut);font-size:14px;margin-top:4px}
+.ov.top{align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 8px)}
+.ov.top .panel{border-radius:16px;max-height:calc(100% - 8px)}
+.hb{display:flex;gap:6px;align-items:center}
+.ico{width:40px;padding:0;border:none;background:none;color:#3b82f6;border-radius:50%}
+.ov label.f{display:block;font-weight:700;margin:14px 0 4px}
+.ov .hint{color:var(--mut);font-size:13px;line-height:1.4;margin:4px 0}
+.ov .ro{background:var(--card);border-radius:8px;padding:8px 10px;white-space:pre-line;color:var(--mut);font-weight:700}
+textarea,input[type=text]{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--mut);border-radius:8px;width:100%;box-sizing:border-box;padding:8px}
+textarea{min-height:110px;resize:vertical}input[type=text]{height:44px}
+.trh{display:flex;align-items:center;justify-content:space-between;margin:16px 0 4px;font-weight:700}.trh .btn,.trh button{height:32px;padding:0 10px;font-size:14px}
+.trrow{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid #8884}.trrow b{display:block}.trrow .m{display:block}
+#edit.on{background:#1d4ed8;border-color:#3b82f6;color:#fff}
+#edithint{padding:0 14px 6px;color:var(--mut);font-size:13px;line-height:1.35}
+body.edit .s{position:relative}body.edit .s::after{content:'';position:absolute;inset:0;border:2px dashed #c57a2a;border-radius:inherit;pointer-events:none}
+body.edit .dk{outline:2px dashed #c57a2a;outline-offset:4px;border-radius:6px}
+#edit,#fahrt{padding:0}
 .ver{text-align:center;font-size:12px;color:var(--mut);opacity:.6;margin:14px 0 0}
 .set{background:var(--card);border-radius:10px;padding:12px;margin:10px 0}.set h3{margin:0 0 4px;font-size:16px}.set p{margin:4px 0 8px;color:var(--mut);font-size:13px;line-height:1.4}
 .set .line{display:flex;align-items:center;gap:8px;margin:6px 0 10px}.chk{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:15px}
@@ -49,7 +66,7 @@ input:disabled{opacity:.45}
 .tog{cursor:pointer}
 .s{position:relative}.nr{position:absolute;top:8px;right:12px}
 .dk{color:var(--mut);font-weight:700;margin:8px 0}.dk div{margin:0}
-.com{font-size:14px;text-decoration:underline;white-space:pre-line}
+.com{font-size:14px;white-space:pre-line;margin-top:1.2em}.com.eig{margin-top:0}.fz .li{white-space:pre-line}
 .s .mehr{margin:6px 0 0;font-size:14px}.s .mehr summary{padding:2px 0}
 [data-v=a] .k-zug{box-shadow:inset 7px 0 #3b82f6}
 [data-v=b] .k-zug:not(.now){background:color-mix(in srgb,#3b82f6 24%,var(--card))}
@@ -64,12 +81,14 @@ input:disabled{opacity:.45}
 details{margin:8px 0;white-space:pre-wrap}
 </style></head><body>
 <header id="top"><div class="dd"><button id="pickbtn" aria-haspopup="listbox" aria-expanded="false"><span id="picktxt">Dienst</span><svg width="12" height="16" viewBox="0 0 12 16" aria-hidden="true"><path d="M2 6l4-4 4 4M2 10l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="picklist" role="listbox" hidden></div></div><span id="datebadge" class="badge" hidden></span><button id="jump">Jetzt</button></header>
-<div id="tools"><label class="btn" aria-label="PDF laden" title="PDF laden"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3h9.5l5 5v13h-14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="18" cy="6" r="5" fill="#2e9e5b"/><path d="M15.5 6h5M18 3.5v5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><input id="file" type="file" accept="application/pdf" hidden></label><button id="del" aria-label="Dienst löschen" title="Dienst löschen"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3h9.5l5 5v13h-14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="18" cy="6" r="5" fill="#d64545"/><path d="M15.5 6h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></button><button id="fahrt" aria-label="Fahrtenübersicht" title="Fahrtenübersicht"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".5"/><circle cx="5" cy="5" r="2.3" fill="currentColor" opacity=".65"/><circle cx="5" cy="12" r="2.3" fill="#f5b800"/><circle cx="5" cy="19" r="2.3" fill="currentColor" opacity=".65"/><path d="M10.5 5h10.5M10.5 19h10.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".65"/><path d="M10.5 12h10.5" stroke="#f5b800" stroke-width="2.4" stroke-linecap="round"/></svg></button><button id="gear" aria-label="Einstellungen" title="Einstellungen"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9.39 4.76 L10.05 1.89 L13.95 1.89 L14.61 4.76 L15.28 5.03 L17.78 3.47 L20.53 6.22 L18.97 8.72 L19.24 9.39 L22.11 10.05 L22.11 13.95 L19.24 14.61 L18.97 15.28 L20.53 17.78 L17.78 20.53 L15.28 18.97 L14.61 19.24 L13.95 22.11 L10.05 22.11 L9.39 19.24 L8.72 18.97 L6.22 20.53 L3.47 17.78 L5.03 15.28 L4.76 14.61 L1.89 13.95 L1.89 10.05 L4.76 9.39 L5.03 8.72 L3.47 6.22 L6.22 3.47 L8.72 5.03Z M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8Z"/></svg></button>
-<div id="delpanel" hidden><button id="del1">Diesen Dienst löschen</button><button id="delall">Alle Dienste löschen</button><button id="delno">Abbrechen</button></div>
-<button id="mode" aria-pressed="false">Automatischer Modus</button></div>
+<div id="tools"><label class="btn" aria-label="PDF laden" title="PDF laden"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3h9.5l5 5v13h-14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="18" cy="6" r="5" fill="#2e9e5b"/><path d="M15.5 6h5M18 3.5v5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><input id="file" type="file" accept="application/pdf" hidden></label><button id="del" aria-label="Dienst löschen" title="Dienst löschen"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3h9.5l5 5v13h-14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="18" cy="6" r="5" fill="#d64545"/><path d="M15.5 6h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></button><div id="delpanel" hidden><button id="del1">Diesen Dienst löschen</button><button id="delall">Alle Dienste löschen</button><button id="delno">Abbrechen</button></div></div>
+<div id="bar3"><button id="mode" aria-pressed="false">Automatischer Modus</button><button id="edit" aria-label="Änderungen bearbeiten" aria-pressed="false" title="Änderungen bearbeiten"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3h9.5l5 5v13h-14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="18" cy="6" r="5" fill="#3b82f6"/><path d="M15.4 8.6l.5-2.1 3.5-3.5 1.6 1.6-3.5 3.5z" fill="#fff"/></svg></button><button id="fahrt" aria-label="Fahrtenübersicht" title="Fahrtenübersicht"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".5"/><circle cx="5" cy="5" r="2.3" fill="currentColor" opacity=".65"/><circle cx="5" cy="12" r="2.3" fill="#f5b800"/><circle cx="5" cy="19" r="2.3" fill="currentColor" opacity=".65"/><path d="M10.5 5h10.5M10.5 19h10.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".65"/><path d="M10.5 12h10.5" stroke="#f5b800" stroke-width="2.4" stroke-linecap="round"/></svg></button><button id="gear" aria-label="Einstellungen" title="Einstellungen"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9.39 4.76 L10.05 1.89 L13.95 1.89 L14.61 4.76 L15.28 5.03 L17.78 3.47 L20.53 6.22 L18.97 8.72 L19.24 9.39 L22.11 10.05 L22.11 13.95 L19.24 14.61 L18.97 15.28 L20.53 17.78 L17.78 20.53 L15.28 18.97 L14.61 19.24 L13.95 22.11 L10.05 22.11 L9.39 19.24 L8.72 18.97 L6.22 20.53 L3.47 17.78 L5.03 15.28 L4.76 14.61 L1.89 13.95 L1.89 10.05 L4.76 9.39 L5.03 8.72 L3.47 6.22 L6.22 3.47 L8.72 5.03Z M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8Z"/></svg></button></div>
+<div id="edithint" hidden>Bearbeitungsmodus: Tippe auf den Kommentar oder auf einen Schichtinhalt, um eigene Kommentare oder Zugnummern einzutragen.</div>
 <section id="gate" hidden><h1>Abkürzungsliste laden</h1><p>Die App startet nur mit deiner Excel-Liste der Abkürzungen (Spalte A: Abkürzung, Spalte B: Erklärung, Überschriften in Zeile 1). Die Liste wird einmalig geladen und nur auf diesem Gerät gespeichert.</p><label class="btn" for="abk">Excel-Datei wählen</label></section>
 <input type="file" id="abk" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
 <main id="list"></main>
+<div id="editor" class="ov top" hidden role="dialog" aria-modal="true" aria-label="Bearbeiten"><div class="panel"><div class="ph"><h2 id="etitle">Bearbeiten</h2><div class="hb"><button id="editor-cancel" aria-label="Abbrechen">✕</button><button id="editor-ok" class="ico" aria-label="Fertig"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="currentColor"/><path d="M10.5 18.5l5.2 5.2 9.8-10.6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div id="ebody"></div></div></div>
+<div id="transfer" class="ov top" hidden role="dialog" aria-modal="true" aria-label="Änderung übertragen"><div class="panel"><div class="ph"><h2>Änderung übertragen</h2><div class="hb"><button id="tr-cancel" aria-label="Nicht übertragen">✕</button><button id="tr-ok" class="ico" aria-label="Fertig"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="currentColor"/><path d="M10.5 18.5l5.2 5.2 9.8-10.6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div id="trbody"></div></div></div>
 <div id="fahrten" class="ov" hidden role="dialog" aria-modal="true" aria-label="Fahrtenübersicht"><div class="panel"><div class="ph"><h2 id="ftitle">Fahrtenübersicht</h2><button id="fahrten-close" aria-label="Schließen">✕</button></div><div id="fbody"></div></div></div>
 <div id="sheet" class="ov" hidden role="dialog" aria-modal="true" aria-label="Einstellungen"><div class="panel">
 <div class="ph"><h2>Einstellungen</h2><button id="sheet-close" aria-label="Schließen">✕</button></div>
@@ -82,7 +101,7 @@ details{margin:8px 0;white-space:pre-wrap}
 <div class="line"><input id="s-msmin" type="number" inputmode="numeric" min="0" max="2880"> Minuten nach Dienstende</div>
 <label class="chk"><input type="checkbox" id="s-mb"><span>Manuellen Modus nach Dienstende automatisch beenden</span></label>
 <div class="line"><input id="s-mbmin" type="number" inputmode="numeric" min="0" max="2880"> Minuten nach Dienstende</div></div>
-<p class="ver">Version 1.0.10</p>
+<p class="ver">Version 1.1.0</p>
 </div></div>
 <script type="module">
 import * as pdfjs from './pdf.min.mjs';
@@ -102,6 +121,7 @@ const cfg={...DEF};
 try{Object.assign(cfg,JSON.parse(store.get('einstellungen'))||{})}catch{}
 let modus=store.get('modus')==='manuell'?'manuell':'auto';
 let manPos={};try{manPos=JSON.parse(store.get('manpos'))||{}}catch{}
+let AE={};try{AE=JSON.parse(store.get('aenderungen'))||{}}catch{}
 let follow=true; // zeigt die App den automatisch gewählten Dienst?
 const key=d=>d.nr+'|'+d.date;
 const saveCfg=()=>store.set('einstellungen',JSON.stringify(cfg));
@@ -152,7 +172,7 @@ async function readXlsx(buf){
 }
 function gate(){
   const ok=!!ABK;
-  $('gate').hidden=ok;$('list').hidden=!ok;$('top').hidden=!ok;$('tools').hidden=!ok;
+  $('gate').hidden=ok;$('list').hidden=!ok;$('top').hidden=!ok;$('tools').hidden=!ok;$('bar3').hidden=!ok;
 }
 $('abk').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -273,6 +293,8 @@ function badge(){
   const [Y,M,D]=d.date.split('-'),t=isoLocal(new Date(Date.now())),folgetag=isoLocal(new Date(+Y,+M-1,+D+1));
   b.textContent=label(d);b.className='badge '+(d.date===t||(crosses(d)&&folgetag===t)?'heute':'nicht-heute');
 }
+// Kommentar-Text: ein Eintrag steht hinter dem Doppelpunkt, mehrere als Liste mit „- “
+const comText=(label,t)=>{const L=String(t||'').split('\n').map(s=>s.trim()).filter(Boolean);return !L.length?'':L.length===1?`${label}: ${L[0]}`:`${label}:\n`+L.map(s=>'- '+s).join('\n')};
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);e.className=cls;if(txt)e.textContent=txt;return e};
 function render(){
   if(!ABK)return;
@@ -284,14 +306,19 @@ function render(){
   badge();
   if(!d){list.append(el('p','','Noch kein Dienst gespeichert. Tippe auf „PDF laden“.'));return}
   const kopf=el('div','dk');kopf.append(el('div','',`Dienst-Nr.: ${d.nr}`),el('div','',label(d)));
-  if(d.comment)kopf.append(el('div','',`Kommentar: ${d.comment}`));
+  const kc=comText('Kommentar',d.comment),dc=comText('Eigener Kommentar',dienstCom(d));
+  const dkAdd=t=>{const x=el('div','',t);x.style.whiteSpace='pre-line';if(kopf.children.length===2)x.style.marginTop='1.2em';kopf.append(x)};
+  if(kc)dkAdd(kc);
+  if(dc)dkAdd(dc);else if(edit)dkAdd('Eigener Kommentar: (tippen zum Hinzufügen)');
+  kopf.onclick=()=>{if(edit)openEditor('dienst')};
   list.append(kopf);
   const info=el('details','m');info.append(el('summary','','Dienstdaten'),d.info);list.append(info);
   for(const [idx,r] of d.rows.entries()){
     const art={'Zugft.':'zug','Gf':'gf','FB':'fb','FT':'fb','FB/FT':'fb'}[r['Tätigkeit']];
     const s=el('div',art?'s k-'+art:'s'),t=el('div','t',r.Beginn||''),b=el('div','');
     t.append(el('div','m',r.Ende||''));
-    const k=r['Tätigkeit']||'–',title=el('div','t ti',r.Netzzugnummer?`${k} ${r.Netzzugnummer}`:k);
+    const k=r['Tätigkeit']||'–',E=eff(d,idx),title=el('div','t ti',k);
+    if(E.z){title.append(' ');if(E.changed)title.append(el('i','',E.z));else title.append(E.z)}
     if(k!=='–'){
       const ex=el('span','x',`(${Object.hasOwn(ABK,k)?ABK[k]:'Abkürzungserklärung fehlt'})`);ex.hidden=true;title.append(' ',ex);
       title.classList.add('tog');title.tabIndex=0;title.setAttribute('role','button');
@@ -302,13 +329,18 @@ function render(){
     const add=(txt,c='m',to=b)=>txt&&to.append(el('div',c,txt));
     add(r.Von===r.Nach?r.Von:[r.Von,r.Nach].filter(Boolean).join(' nach '),'');
     const field=(k,label=k,to=b)=>r[k]&&add(`${label}: ${r[k]}`,'m',to);
+    if(E.changed)add(`(ursprüngliche Zugnummer: ${E.orig||'keine'})`);
     field('Dauer');field('Linie');field('Fz. Typ','Fahrzeugtyp');
-    if(r.Kommentare)add('Kommentare:\n'+r.Kommentare,'com');
+    const rk=comText('Kommentare',r.Kommentare),re=comText('Eigener Kommentar',E.c);
+    if(rk)add(rk,'com');
+    if(re)add(re,rk?'com eig':'com');
     const more=el('details','mehr');more.append(el('summary','','Details'));
     for(const k of ['Gleis ab','Gleis an','ZUSI An','ZUSI Ist','ZUSI Ab'])field(k,k,more);
     if(more.childElementCount>1)b.append(more);
     s.append(el('span','nr m',r.Nr));
-    s.append(t,b);longPress(s,idx);list.append(s);
+    s.append(t,b);longPress(s,idx);
+    s.addEventListener('click',e=>{if(!edit)return;e.preventDefault();e.stopPropagation();openEditor('row',idx)},true);
+    list.append(s);
   }
   tick(true);
 }
@@ -321,20 +353,31 @@ function autoRow(d){
 function updateModeUI(){
   $('mode').textContent=modus==='auto'?'Automatischer Modus':'Manueller Modus';
   $('mode').classList.toggle('man',modus==='manuell');$('mode').setAttribute('aria-pressed',String(modus==='manuell'));
-  $('top').classList.toggle('man',modus==='manuell');updateBar();
+  $('top').classList.toggle('man',modus==='manuell');updateBar();if(typeof fitMode==='function')fitMode();
 }
 // Orange Linie nur, wenn der Modus-Knopf aus dem Bild gescrollt ist
 // Zeile 2 an die Spaltenbreiten der Kopfzeile anpassen (Dienstauswahl | Datum | Jetzt)
+// Beschriftung des Modus-Knopfs an die verfügbare Breite anpassen: erst kleiner, bei sehr schmalem Knopf zweizeilig
+function fitMode(){
+  const m=$('mode'),s=m.style;if(m.offsetParent===null)return;
+  s.whiteSpace='nowrap';s.lineHeight='';let f=15;s.fontSize=f+'px';
+  while(m.scrollWidth>m.clientWidth&&f>12){f-=.5;s.fontSize=f+'px'}
+  if(m.scrollWidth>m.clientWidth){s.whiteSpace='normal';s.lineHeight='1.1';f=13;s.fontSize=f+'px';while(m.scrollHeight>m.clientHeight&&f>10){f-=.5;s.fontSize=f+'px'}}
+}
 function syncCols(){
-  const w=e=>e.getBoundingClientRect().width,t=$('tools').style;
-  // Ohne Datumsfeld (kein Dienst geladen) bekommt „Fahrtenübersicht“ 40 px und die ersten beiden Knöpfe werden entsprechend schmaler
+  const w=e=>e.getBoundingClientRect().width,t=$('bar3').style;
+  // Ohne Datumsfeld (kein Dienst geladen) bekommen „Bearbeiten“ und „Fahrtenübersicht“ je 40 px und die ersten beiden Knöpfe werden entsprechend schmaler
   const nb=$('datebadge').hidden;
-  t.setProperty('--c1',(w(document.querySelector('#top .dd'))-(nb?46:0))+'px');
-  t.setProperty('--c2',(nb?40:w($('datebadge')))+'px');
+  t.setProperty('--c1',(w(document.querySelector('#top .dd'))-(nb?92:0))+'px');
+  t.setProperty('--c2',(nb?86:w($('datebadge')))+'px');
   t.setProperty('--c3',w($('jump'))+'px');
+  fitMode();
 }
 if(window.ResizeObserver){const ro=new ResizeObserver(syncCols);for(const e of [document.querySelector('#top .dd'),$('datebadge'),$('jump')])ro.observe(e)}
 addEventListener('resize',syncCols);
+// Zeile 3 klebt direkt unter der Kopfzeile
+function syncHead(){$('bar3').style.setProperty('--hh',$('top').getBoundingClientRect().height+'px')}
+if(window.ResizeObserver)new ResizeObserver(syncHead).observe($('top'));addEventListener('resize',syncHead);
 function updateBar(){if(locked)return;$('top').classList.toggle('bar',$('mode').getBoundingClientRect().bottom<=$('top').getBoundingClientRect().bottom)}
 addEventListener('scroll',updateBar,{passive:true});addEventListener('resize',updateBar);
 // Manueller Modus endet automatisch (Opt-in): X Minuten nach geplantem Dienstende
@@ -382,6 +425,84 @@ function tick(force){
   }
   last=target;
 }
+// ===== Eigene Änderungen (Kommentare, Zugnummern) =====
+let edit=false,ed=null,tr=null,dirty=false;
+const eff=(d,i)=>{const o=AE[key(d)]?.r?.[i]||{},orig=d.rows[i].Netzzugnummer||'';return{orig,z:o.z!=null?o.z:orig,changed:o.z!=null,c:o.c||''}};
+const dienstCom=d=>AE[key(d)]?.c||'';
+const aeSave=()=>{persist('aenderungen',JSON.stringify(AE));dirty=true};
+function aeSet(d,i,f,v){ // i=null: Kommentar des ganzen Dienstes; leerer Wert löscht die Änderung
+  const k=key(d),e=AE[k]||(AE[k]={r:{}});
+  if(i==null){if(v)e.c=v;else delete e.c}
+  else{const o=e.r[i]||(e.r[i]={});if(v)o[f]=v;else delete o[f];if(!Object.keys(o).length)delete e.r[i]}
+  if(!e.c&&!Object.keys(e.r).length)delete AE[k];
+}
+const setZug=(d,i,v)=>aeSet(d,i,'z',v&&v!==(d.rows[i].Netzzugnummer||'')?v:'');
+function renderKeep(y){render();scrollTo(0,y);updateBar()}
+function setEdit(on){edit=on;document.body.classList.toggle('edit',on);$('edit').classList.toggle('on',on);$('edit').setAttribute('aria-pressed',String(on));$('edithint').hidden=!on;renderKeep(scrollY)}
+$('edit').onclick=()=>setEdit(!edit);
+function field(label,node,hint){const b=$('ebody');const l=el('label','f',label);l.htmlFor=node.id;b.append(l,node);if(hint)b.append(el('div','hint',hint))}
+function openEditor(type,idx){
+  const d=all[cur];if(!d)return;ed={type,idx};
+  const b=$('ebody');b.replaceChildren();
+  const ta=document.createElement('textarea');ta.id='e-com';
+  if(type==='dienst'){
+    $('etitle').textContent='Schichtkommentar';
+    if(d.comment)b.append(el('div','hint','Kommentar aus dem Dienstauftrag:'),el('div','ro',d.comment));
+    ta.value=dienstCom(d);ta.placeholder='Eigener Kommentar';
+    field('Eigener Kommentar',ta,'Erscheint unter dem Kommentar. Leer lassen = kein eigener Kommentar.');
+  }else{
+    const r=d.rows[idx],E=eff(d,idx);
+    $('etitle').textContent=`Zeile ${r.Nr} · ${r['Tätigkeit']||'–'}`;
+    b.append(el('div','hint',`${r.Beginn||''}–${r.Ende||''} · ${r.Von===r.Nach?(r.Von||''):[r.Von,r.Nach].filter(Boolean).join(' nach ')}`));
+    const z=document.createElement('input');z.type='text';z.id='e-zug';z.value=E.z;z.placeholder=E.orig||'keine';z.autocapitalize='characters';z.setAttribute('autocomplete','off');
+    field('Zugnummer',z,`Ursprünglich: ${E.orig||'keine'}. Leer lassen = ursprüngliche Zugnummer.`);
+    ta.value=E.c;ta.placeholder='Eigener Kommentar';
+    field('Eigener Kommentar',ta,'Leer lassen = kein eigener Kommentar.');
+  }
+  openOv('editor');
+}
+function saveEditor(){
+  const d=all[cur];let t;
+  if(ed.type==='dienst'){
+    const v=$('e-com').value.trim();if(v===dienstCom(d)){closeOv('editor');return}
+    aeSet(d,null,'c',v);aeSave();t={src:null,com:{val:v}};
+  }else{
+    const i=ed.idx,E=eff(d,i),zv=$('e-zug').value.trim(),cv=$('e-com').value.trim();
+    const newZ=zv===E.orig?'':zv,oldZ=E.changed?E.z:'';t={src:i};
+    if(newZ!==oldZ){setZug(d,i,zv);t.zug={val:newZ}}
+    if(cv!==E.c){aeSet(d,i,'c',cv);t.com={val:cv}}
+    if(!t.zug&&!t.com){closeOv('editor');return}
+    aeSave();
+  }
+  openTransfer(t);closeOv('editor'); // erst das neue Fenster öffnen, damit der Hintergrund gesperrt bleibt
+}
+function openTransfer(t){
+  const d=all[cur];tr=t;const b=$('trbody');b.replaceChildren();
+  b.append(el('p','','Soll die Änderung auch bei anderen Schichtinhalten eingetragen werden?'));
+  const chk=(id,txt)=>{const l=el('label','chk'),c=document.createElement('input');c.type='checkbox';c.id=id;l.append(c,el('span','',txt));b.append(l)};
+  const cut=s=>s.length>60?s.slice(0,57)+'…':s;
+  if(t.zug)chk('t-zug',t.zug.val?`Zugnummer „${t.zug.val}“ übertragen`:'Zurücksetzen auf die ursprüngliche Zugnummer übertragen');
+  if(t.com)chk('t-com',t.com.val?`Eigenen Kommentar „${cut(t.com.val)}“ übertragen (ersetzt vorhandene eigene Kommentare)`:'Entfernen des eigenen Kommentars übertragen');
+  const h=el('div','trh');h.append(el('span','','Schichtinhalte'));
+  const bt=el('span','');const all_=el('button','','Alle'),none=el('button','','Keine');bt.append(all_,' ',none);h.append(bt);b.append(h);
+  const set=v=>b.querySelectorAll('.tr-r').forEach(c=>c.checked=v);all_.onclick=()=>set(true);none.onclick=()=>set(false);
+  d.rows.forEach((r,i)=>{
+    if(i===t.src)return;
+    const l=el('label','trrow'),c=document.createElement('input');c.type='checkbox';c.className='tr-r';c.dataset.i=i;
+    const E=eff(d,i),x=el('span','');
+    x.append(el('b','',`${r.Nr} · ${r['Tätigkeit']||'–'}${E.z?' '+E.z:''}`),el('span','m',`${r.Beginn||''}–${r.Ende||''} · ${r.Von===r.Nach?(r.Von||''):[r.Von,r.Nach].filter(Boolean).join(' → ')}`));
+    l.append(c,x);b.append(l);
+  });
+  openOv('transfer');$('transfer').querySelector('.panel').scrollTop=0;
+}
+$('editor-ok').onclick=saveEditor;$('editor-cancel').onclick=()=>closeOv('editor');
+$('tr-cancel').onclick=()=>closeOv('transfer');
+$('tr-ok').onclick=()=>{
+  const d=all[cur],doZ=$('t-zug')?.checked,doC=$('t-com')?.checked;
+  const rows=[...document.querySelectorAll('.tr-r:checked')].map(c=>+c.dataset.i);
+  if((doZ||doC)&&rows.length){for(const i of rows){if(doZ)setZug(d,i,tr.zug.val);if(doC)aeSet(d,i,'c',tr.com.val)}aeSave()}
+  closeOv('transfer');
+};
 // Zeile 1 Sekunde gedrückt halten = manuell festlegen
 function setManual(i){
   const d=all[cur];if(!d)return;
@@ -397,7 +518,7 @@ function longPress(card,i){
   card.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-sx,e.clientY-sy)>10)stop()});
   for(const ev of ['pointerup','pointercancel','pointerleave'])card.addEventListener(ev,stop);
   card.addEventListener('contextmenu',e=>e.preventDefault());
-  card.addEventListener('click',e=>{if(fired){e.stopPropagation();e.preventDefault();fired=false}},true);
+  card.addEventListener('click',e=>{if(fired){e.stopImmediatePropagation();e.preventDefault();fired=false}},true);
 }
 $('mode').onclick=()=>{
   const d=all[cur];
@@ -423,11 +544,9 @@ let locked=false,lockY=0;
 function lock(){if(locked)return;lockY=scrollY;locked=true;const b=document.body.style;b.position='fixed';b.top=`-${lockY}px`;b.left=b.right='0'}
 function unlock(){if(!locked)return;const b=document.body.style;b.position=b.top=b.left=b.right='';locked=false;scrollTo(0,lockY);updateBar()}
 function openOv(id){$(id).hidden=false;lock()}
-function closeOv(id){$(id).hidden=true;if($('sheet').hidden&&$('fahrten').hidden)unlock();tick()}
-for(const id of ['sheet','fahrten']){
-  $(id).addEventListener('touchmove',e=>{if(!e.target.closest('.panel'))e.preventDefault()},{passive:false});
-  $(id).onclick=e=>{if(e.target===$(id))closeOv(id)};
-}
+function closeOv(id){$(id).hidden=true;if(!document.querySelector('.ov:not([hidden])')){unlock();if(dirty){dirty=false;renderKeep(lockY)}else tick()}}
+for(const id of ['sheet','fahrten','editor','transfer'])$(id).addEventListener('touchmove',e=>{if(!e.target.closest('.panel'))e.preventDefault()},{passive:false});
+for(const id of ['sheet','fahrten'])$(id).onclick=e=>{if(e.target===$(id))closeOv(id)};
 $('gear').onclick=()=>{fillSettings();openOv('sheet')};
 $('sheet-close').onclick=()=>closeOv('sheet');
 $('fahrten-close').onclick=()=>closeOv('fahrten');
@@ -436,15 +555,20 @@ const FART={'Zugft.':'zug','Gf':'gf','FB':'fb','FT':'fb','FB/FT':'fb'};
 function fillFahrten(){
   const d=all[cur],body=$('fbody');body.replaceChildren();
   $('ftitle').textContent=d?`Fahrtenübersicht · Dienst ${d.nr}`:'Fahrtenübersicht';
-  const fz=d?d.rows.filter(r=>FART[r['Tätigkeit']]):[];
+  const fz=d?d.rows.map((r,i)=>[r,i]).filter(([r])=>FART[r['Tätigkeit']]):[];
   if(!fz.length){body.append(el('p','','Keine Fahrten in diesem Dienst.'));return}
-  for(const r of fz){
-    const k=r['Tätigkeit'],c=el('div','fz k-'+FART[k]),hd=el('div','h'),l=el('div','');
-    if(r.Netzzugnummer)l.append(el('span','zn',r.Netzzugnummer),el('span','ta','  '+k));else l.append(el('span','zn',k));
+  for(const [r,i] of fz){
+    const E=eff(d,i),k=r['Tätigkeit'],c=el('div','fz k-'+FART[k]),hd=el('div','h'),l=el('div','');
+    if(E.z){const zs=el('span','zn');if(E.changed)zs.append(el('i','',E.z));else zs.textContent=E.z;l.append(zs,el('span','ta','  '+k))}else l.append(el('span','zn',k));
     hd.append(l);if(r.Dauer)hd.append(el('span','du','Dauer '+r.Dauer));
     const z=el('div','z');
     z.append(el('b','',r.Beginn||'–'),el('span','',r.Von||'–'),el('b','',r.Ende||'–'),el('span','',r.Nach||'–'));
-    c.append(hd,z);if(r.Linie)c.append(el('div','li','Linie '+r.Linie));
+    c.append(hd);
+    if(E.changed)c.append(el('div','li',`(ursprüngliche Zugnummer: ${E.orig||'keine'})`));
+    c.append(z);if(r.Linie)c.append(el('div','li','Linie '+r.Linie));
+    const fk=comText('Kommentare',r.Kommentare),fe=comText('Eigener Kommentar',E.c);
+    if(fk){const x=el('div','li',fk);x.style.marginTop='1.2em';c.append(x)}
+    if(fe){const x=el('div','li',fe);if(!fk)x.style.marginTop='1.2em';c.append(x)}
     body.append(c);
   }
 }
@@ -482,8 +606,8 @@ function twoStep(btn,action){
 }
 $('del').onclick=()=>{if(all.length)$('delpanel').hidden=!$('delpanel').hidden};
 $('delno').onclick=()=>{$('delpanel').hidden=true};
-twoStep($('del1'),()=>{if(all[cur])delete manPos[key(all[cur])];all.splice(cur,1);cur=pickIndex(all);follow=true;saveMode();save();$('delpanel').hidden=true;render()});
-twoStep($('delall'),()=>{all=[];cur=0;manPos={};follow=true;saveMode();save();$('delpanel').hidden=true;render()});
+twoStep($('del1'),()=>{if(all[cur]){delete manPos[key(all[cur])];delete AE[key(all[cur])];persist('aenderungen',JSON.stringify(AE))}all.splice(cur,1);cur=pickIndex(all);follow=true;saveMode();save();$('delpanel').hidden=true;render()});
+twoStep($('delall'),()=>{all=[];cur=0;manPos={};AE={};persist('aenderungen','{}');follow=true;saveMode();save();$('delpanel').hidden=true;render()});
 setInterval(tick,15000);
 // Kommt die App nach über einer Stunde Pause zurück, wird der passende Dienst neu gewählt
 let wegSeit=0;
@@ -496,7 +620,7 @@ document.addEventListener('visibilitychange',()=>{
 try{navigator.serviceWorker?.register('sw.js').catch(()=>{})}catch{}
 try{navigator.storage?.persist?.().catch(()=>{})}catch{}
 //@@end
-applyTheme(store.get('design')||'');updateModeUI();syncCols();
+applyTheme(store.get('design')||'');updateModeUI();syncCols();syncHead();
 sortAll();cur=pickIndex(all);
 gate();
 render();
