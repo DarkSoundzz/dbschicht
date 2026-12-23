@@ -105,21 +105,21 @@ details{margin:8px 0;white-space:pre-wrap}
 <div class="set"><h3>Abkürzungstabelle ändern</h3><p>Neue Excel-Datei laden (Spalte A: Abkürzung, Spalte B: Erklärung). <span id="abkinfo"></span></p><label class="btn" for="abk">Excel-Datei wählen</label></div>
 <div class="set"><h3>Angezeigter Dienst beim App-Start</h3><p>Welcher Dienst soll beim Öffnen der App angezeigt werden? Bei Nachtschichten wird dieser so lange angezeigt, bis er endet, oder gemäß der Einstellung darunter.</p>
 <div id="s-start"><label class="chk"><input type="radio" name="sm" value="regel"><span>Laufender Dienst, nächster Dienst nach Schichtende</span></label><label class="chk"><input type="radio" name="sm" value="heute"><span>Tagesaktueller Dienst</span></label></div></div>
-<div class="set" id="dw"><h3>Dienstwechsel nach Schichtende</h3><p>Der Dienst wechselt nach Schichtende automatisch zum nächsten Dienst. Der laufende Dienst kann darüber hinaus durch folgende Einstellungen auch nach Schichtende bspw. im Verspätungsfall länger angezeigt werden.</p>
+<div class="set" id="dw"><h3>Dienstwechsel nach Schichtende oder im manuellen Modus</h3><p>Der Dienst wechselt nach Schichtende automatisch zum nächsten Dienst. Der laufende Dienst kann darüber hinaus durch folgende Einstellungen auch nach Schichtende bspw. im Verspätungsfall länger angezeigt werden.</p>
 <label class="chk"><input type="checkbox" id="s-po"><span>Dienst bleibt trotz Schichtende noch für eine bestimmte Zeit angezeigt</span></label>
 <div class="line"><input id="s-pomin" type="number" inputmode="numeric" min="0" max="2880"> Minuten nach Schichtende</div>
 <label class="chk"><input type="checkbox" id="s-ms"><span>Auch im manuellen Modus automatisch zum nächsten Dienst wechseln</span></label>
 <div class="line"><input id="s-msmin" type="number" inputmode="numeric" min="0" max="2880"> Minuten nach Schichtende</div>
 <label class="chk"><input type="checkbox" id="s-mb"><span>Manuellen Modus nach Schichtende automatisch beenden</span></label>
 <div class="line"><input id="s-mbmin" type="number" inputmode="numeric" min="0" max="2880"> Minuten nach Schichtende</div></div>
-<div class="set" id="dn" hidden><h3>Dienstwechsel bei Nachtschichten</h3><p>Der tagesaktuelle Dienst wechselt mit dem Datum. Eine Nachtschicht bleibt darüber hinaus bis zum Schichtende am folgenden Tag noch angezeigt. Außerdem kann der Dienst nach Schichtende einer Nachtschicht oder in besonderen Situationen wie im Verspätungsfall durch folgende Einstellungen noch länger angezeigt werden.</p>
+<div class="set" id="dn" hidden><h3>Dienstwechsel bei Nachtschichten oder im manuellen Modus</h3><p>Der tagesaktuelle Dienst wechselt mit dem Datum. Eine Nachtschicht bleibt darüber hinaus bis zum Schichtende am folgenden Tag noch angezeigt. Außerdem kann der Dienst nach Schichtende einer Nachtschicht oder in besonderen Situationen wie im Verspätungsfall durch folgende Einstellungen noch länger angezeigt werden.</p>
 <label class="chk"><input type="checkbox" id="s-nw"><span>Nach dem Ende einer Nachtschicht noch warten, bis der nächste tagesaktuelle Dienst angezeigt wird</span></label>
 <div class="line"><input id="s-nwmin" type="number" inputmode="numeric" min="0" max="2880"> Minuten nach Ende der Nachtschicht</div>
-<label class="chk"><input type="checkbox" id="s-nms"><span>Auch im manuellen Modus nach Ende einer Nachtschicht automatisch zum nächsten Dienst wechseln</span></label>
-<div class="line"><input id="s-nmsmin" type="number" inputmode="numeric" min="0" max="2880"> Minuten nach Ende der Nachtschicht</div>
-<label class="chk"><input type="checkbox" id="s-nmb"><span>Manuellen Modus nach Nachtschichtende automatisch beenden</span></label>
-<div class="line"><input id="s-nmbmin" type="number" inputmode="numeric" min="0" max="2880"> Minuten nach Ende der Nachtschicht</div></div>
-<p class="ver">Version 1.1.1</p>
+<label class="chk"><input type="checkbox" id="s-nms"><span>Auch im manuellen Modus automatisch zum nächsten Dienst wechseln</span></label>
+<div class="line"><input id="s-nmsmin" type="number" inputmode="numeric" min="0" max="2880"> Minuten nach Schichtende</div>
+<label class="chk"><input type="checkbox" id="s-nmb"><span>Manuellen Modus nach Schichtende automatisch beenden</span></label>
+<div class="line"><input id="s-nmbmin" type="number" inputmode="numeric" min="0" max="2880"> Minuten nach Schichtende</div></div>
+<p class="ver">Version 1.1.2</p>
 </div></div>
 <script type="module">
 import * as pdfjs from './pdf.min.mjs';
@@ -134,7 +134,7 @@ const mem={},store={
 let warned=false;
 const persist=(k,v)=>{if(!store.set(k,v)&&!warned){warned=true;alert('Speichern auf diesem Gerät ist nicht möglich. Die Daten bleiben nur bis zum Schließen der App erhalten.')}};
 // Einstellungen und Modus
-const DEF={puffer:120,pufferOn:true,manSwitch:false,manSwitchMin:240,manBack:false,manBackMin:60,startMode:'regel',nightWait:false,nightWaitMin:60,nightManSwitch:false,nightManSwitchMin:240,nightManBack:false,nightManBackMin:60};
+const DEF={puffer:120,pufferOn:true,manSwitch:false,manSwitchMin:240,manBack:false,manBackMin:60,startMode:'regel',nightWait:false,nightWaitMin:60};
 const cfg={...DEF};
 try{Object.assign(cfg,JSON.parse(store.get('einstellungen'))||{})}catch{}
 let modus=store.get('modus')==='manuell'?'manuell':'auto';
@@ -418,12 +418,12 @@ function updateBar(){if(locked)return;$('top').classList.toggle('bar',$('mode').
 addEventListener('scroll',updateBar,{passive:true});addEventListener('resize',updateBar);
 // Manueller Modus endet automatisch (Opt-in): X Minuten nach geplantem Schichtende
 function expireManual(){
-  const H=cfg.startMode==='heute',on=H?cfg.nightManBack:cfg.manBack,min=H?cfg.nightManBackMin:cfg.manBackMin;
+  const on=cfg.manBack,min=cfg.manBackMin;
   if(modus!=='manuell'||!on)return false;
   const now=Date.now();let ch=false;
   for(const k of Object.keys(manPos)){
     const d=all.find(x=>key(x)===k);
-    if(!d||((!H||crosses(d))&&now>=span(d).e+min*6e4)){delete manPos[k];ch=true}
+    if(!d||now>=span(d).e+min*6e4){delete manPos[k];ch=true}
   }
   if(Object.keys(manPos).length===0){modus='auto';ch=true}
   if(ch){saveMode();updateModeUI()}
@@ -433,9 +433,9 @@ function expireManual(){
 function autoSwitch(){
   const d=all[cur];if(!d||!follow)return false;
   let i;
-  if(cfg.startMode==='heute'){ // tagesaktueller Dienst; im manuellen Modus nur nach Nachtschicht (Opt-in)
+  if(cfg.startMode==='heute'){ // tagesaktueller Dienst; im manuellen Modus nur mit Opt-in
     i=startIndex();if(i===cur)return false;
-    if(modus==='manuell'&&!(cfg.nightManSwitch&&crosses(d)&&Date.now()>=span(d).e+cfg.nightManSwitchMin*6e4))return false;
+    if(modus==='manuell'&&!(cfg.manSwitch&&Date.now()>=span(d).e+cfg.manSwitchMin*6e4))return false;
   }else{
     const buf=modus==='auto'?(cfg.pufferOn?cfg.puffer:Infinity):(cfg.manSwitch?cfg.manSwitchMin:null);
     if(buf==null||(buf!==Infinity&&Date.now()<span(d).e+buf*6e4))return false;
@@ -574,7 +574,7 @@ $('mode').onclick=()=>{
 // Einstellungen
 function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dark')r.dataset.theme=t;else delete r.dataset.theme}
 // Opt-in-Einstellungen: [Haken-ID, Minuten-ID, cfg-Schalter, cfg-Minuten]
-const OPTS=[['s-po','s-pomin','pufferOn','puffer'],['s-ms','s-msmin','manSwitch','manSwitchMin'],['s-mb','s-mbmin','manBack','manBackMin'],['s-nw','s-nwmin','nightWait','nightWaitMin'],['s-nms','s-nmsmin','nightManSwitch','nightManSwitchMin'],['s-nmb','s-nmbmin','nightManBack','nightManBackMin']];
+const OPTS=[['s-po','s-pomin','pufferOn','puffer'],['s-ms','s-msmin','manSwitch','manSwitchMin'],['s-mb','s-mbmin','manBack','manBackMin'],['s-nw','s-nwmin','nightWait','nightWaitMin'],['s-nms','s-nmsmin','manSwitch','manSwitchMin'],['s-nmb','s-nmbmin','manBack','manBackMin']];
 function fillSettings(){
   $('s-theme').value=store.get('design')||'';
   document.querySelectorAll('[name=sm]').forEach(r=>r.checked=r.value===cfg.startMode);
