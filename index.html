@@ -36,10 +36,10 @@ header.man.bar{border-bottom-color:#c57a2a}
 .seg{flex:1 1 100%;display:flex;gap:6px;margin-top:10px;padding:4px;border:1px solid var(--mut);border-radius:999px;background:var(--card)}
 .seg button{flex:1;background:none;border-radius:999px;height:34px;padding:0 6px;font-size:15px}
 .seg button{border:2px solid var(--fc);color:var(--ink)}
-.seg button[data-k=zug]{--fc:#3b82f6}.seg button[data-k=gf]{--fc:#14b8a6}.seg button[data-k=fb]{--fc:#a855f7}
+.seg button[data-k=zug]{--fc:#3b82f6}.seg button[data-k=leer]{--fc:#0ea5e9}.seg button[data-k=gf]{--fc:#14b8a6}.seg button[data-k=fb]{--fc:#a855f7}
 .seg button.on{background:var(--fc);color:#fff;font-weight:700}
 .fz{background:var(--card);border-radius:10px;padding:10px 12px;margin:8px 0;border-left:7px solid var(--mut)}
-.fz.k-zug{border-left-color:#3b82f6}.fz.k-gf{border-left-color:#14b8a6}.fz.k-fb{border-left-color:#a855f7}
+.fz.k-zug{border-left-color:#3b82f6}.fz.k-leer{border-left-color:#0ea5e9}.fz.k-gf{border-left-color:#14b8a6}.fz.k-fb{border-left-color:#a855f7}
 .fz .h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.fz .zn{font-size:24px;font-weight:700}.fz .ta{font-weight:700;color:var(--mut)}.fz .du{color:var(--mut);white-space:nowrap}
 .fz .z{display:grid;grid-template-columns:auto 1fr;column-gap:12px;margin-top:4px}.fz .z b{font-variant-numeric:tabular-nums}.fz .li{color:var(--mut);font-size:14px;margin-top:4px}
 .ov.top{align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 8px)}
@@ -77,12 +77,17 @@ input:disabled{opacity:.45}
 .com{font-size:14px;white-space:pre-line;margin-top:1.2em}.com.eig{margin-top:0}.fz .li{white-space:pre-line}
 .s .mehr{margin:6px 0 0;font-size:14px}.s .mehr summary{padding:2px 0}
 [data-v=a] .k-zug{box-shadow:inset 7px 0 #3b82f6}
+[data-v=a] .k-leer{box-shadow:inset 7px 0 #0ea5e9}
 [data-v=b] .k-zug:not(.now){background:color-mix(in srgb,#3b82f6 24%,var(--card))}
 [data-v=a] .k-gf{box-shadow:inset 7px 0 #14b8a6}
 [data-v=b] .k-gf:not(.now){background:color-mix(in srgb,#14b8a6 24%,var(--card))}
 [data-v=a] .k-fb{box-shadow:inset 7px 0 #a855f7}
 [data-v=b] .k-fb:not(.now){background:color-mix(in srgb,#a855f7 24%,var(--card))}
-[data-v=b] .now.k-zug{box-shadow:inset 7px 0 #3b82f6}
+[data-v=b] .now.k-zug{box-shadow:inset 7px 0 #3b82f6}[data-v=b] .now.k-leer{box-shadow:inset 7px 0 #0ea5e9}
+/* Leerfahrten: dezente Querstreifen zusätzlich zur Farbe */
+.k-leer,.fz.k-leer{background-image:repeating-linear-gradient(135deg,color-mix(in srgb,#0ea5e9 9%,transparent) 0 5px,transparent 5px 12px)}
+[data-v=b] .k-leer:not(.now){background-color:color-mix(in srgb,#0ea5e9 18%,var(--card))}
+.now.k-leer{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 5px,transparent 5px 11px)}
 [data-v=b] .now.k-gf{box-shadow:inset 7px 0 #14b8a6}
 [data-v=b] .now.k-fb{box-shadow:inset 7px 0 #a855f7}
 .past{opacity:.45}.now{background:var(--now);color:#ecdcc4;opacity:1}.now .m{color:#c8a883}.next{outline:3px solid #a86a35}
@@ -97,10 +102,10 @@ details{margin:8px 0;white-space:pre-wrap}
 <main id="list"></main>
 <div id="editor" class="ov top" hidden role="dialog" aria-modal="true" aria-label="Bearbeiten"><div class="panel"><div class="ph"><h2 id="etitle">Bearbeiten</h2><div class="hb"><button id="editor-cancel" aria-label="Abbrechen">✕</button><button id="editor-ok" class="ico" aria-label="Fertig"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="currentColor"/><path d="M10.5 18.5l5.2 5.2 9.8-10.6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div id="ebody"></div></div></div>
 <div id="transfer" class="ov top" hidden role="dialog" aria-modal="true" aria-label="Änderung übertragen"><div class="panel"><div class="ph"><h2>Änderung übertragen</h2><div class="hb"><button id="tr-cancel" aria-label="Nicht übertragen">✕</button><button id="tr-ok" class="ico" aria-label="Fertig"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="currentColor"/><path d="M10.5 18.5l5.2 5.2 9.8-10.6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div id="trbody"></div></div></div>
-<div id="fahrten" class="ov" hidden role="dialog" aria-modal="true" aria-label="Fahrtenübersicht"><div class="panel"><div class="ph" style="flex-wrap:wrap"><h2 id="ftitle">Fahrtenübersicht</h2><button id="fahrten-close" aria-label="Schließen">✕</button><div class="seg" id="ffilter"><button data-k="zug">Zugft.</button><button data-k="gf">Gf</button><button data-k="fb">FB/FT</button></div></div><div id="fbody"></div></div></div>
+<div id="fahrten" class="ov" hidden role="dialog" aria-modal="true" aria-label="Fahrtenübersicht"><div class="panel"><div class="ph" style="flex-wrap:wrap"><h2 id="ftitle">Fahrtenübersicht</h2><button id="fahrten-close" aria-label="Schließen">✕</button><div class="seg" id="ffilter"><button data-k="zug">Zugft.</button><button data-k="leer">Leerft.</button><button data-k="gf">Gf</button><button data-k="fb">FB/FT</button></div></div><div id="fbody"></div></div></div>
 <div id="sheet" class="ov" hidden role="dialog" aria-modal="true" aria-label="Einstellungen"><div class="panel">
 <div class="ph"><h2>Einstellungen</h2><button id="sheet-close" aria-label="Schließen">✕</button></div>
-<div class="set"><h3>Dienstinhaltsmarkierung</h3><p>Wie Zugfahrt, Gastfahrt und FB/FT hervorgehoben werden.</p><select id="var"><option value="a">Farbstreifen</option><option value="b">Hintergrund</option></select></div>
+<div class="set"><h3>Dienstinhaltsmarkierung</h3><p>Wie Zugfahrt, Leerfahrt, Gastfahrt und FB/FT hervorgehoben werden.</p><select id="var"><option value="a">Farbstreifen</option><option value="b">Hintergrund</option></select></div>
 <div class="set"><h3>Farbschema</h3><select id="s-theme"><option value="">Systemeinstellung des Geräts</option><option value="light">Hell</option><option value="dark">Dunkel</option></select></div>
 <div class="set"><h3>Abkürzungstabelle ändern</h3><p>Neue Excel-Datei laden (Spalte A: Abkürzung, Spalte B: Erklärung). <span id="abkinfo"></span></p><label class="btn" for="abk">Excel-Datei wählen</label></div>
 <div class="set"><h3>Angezeigter Dienst beim App-Start</h3><p>Welcher Dienst soll beim Öffnen der App angezeigt werden? Bei Nachtschichten wird dieser so lange angezeigt, bis er endet, oder gemäß der Einstellung darunter.</p>
@@ -119,7 +124,7 @@ details{margin:8px 0;white-space:pre-wrap}
 <div class="line"><input id="s-nmsmin" type="number" inputmode="numeric" min="0" max="2880"> Minuten nach Schichtende</div>
 <label class="chk"><input type="checkbox" id="s-nmb"><span>Manuellen Modus nach Schichtende automatisch beenden</span></label>
 <div class="line"><input id="s-nmbmin" type="number" inputmode="numeric" min="0" max="2880"> Minuten nach Schichtende</div></div>
-<p class="ver">Version 1.2</p>
+<p class="ver">Version 1.2.1</p>
 </div></div>
 <script type="module">
 import * as pdfjs from './pdf.min.mjs';
@@ -314,6 +319,9 @@ function badge(){
 // Kommentar-Text: ein Eintrag steht hinter dem Doppelpunkt, mehrere als Liste mit „- “
 const comText=(label,t)=>{const L=String(t||'').split('\n').map(s=>s.trim()).filter(Boolean);return !L.length?'':L.length===1?`${label}: ${L[0]}`:`${label}:\n`+L.map(s=>'- '+s).join('\n')};
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);e.className=cls;if(txt)e.textContent=txt;return e};
+// Tätigkeit → Hervorhebungsart; Schreibweise mit/ohne Punkt und Groß-/Kleinschreibung egal
+const ART={zugft:'zug',leerft:'leer',gf:'gf',fb:'fb',ft:'fb','fb/ft':'fb'};
+const artOf=t=>ART[String(t||'').trim().replace(/\.+$/,'').toLowerCase()];
 function render(){
   if(!ABK)return;
   const list=$('list'),d=all[cur];list.textContent='';last=-1;
@@ -334,7 +342,7 @@ function render(){
   list.append(kopf);
   const info=el('details','m');info.append(el('summary','','Dienstdaten'),d.info);list.append(info);
   for(const [idx,r] of d.rows.entries()){
-    const art={'Zugft.':'zug','Gf':'gf','FB':'fb','FT':'fb','FB/FT':'fb'}[r['Tätigkeit']];
+    const art=artOf(r['Tätigkeit']);
     const s=el('div',art?'s k-'+art:'s'),t=el('div','t',r.Beginn||''),b=el('div','');
     t.append(el('div','m',r.Ende||''));
     const k=r['Tätigkeit']||'–',E=eff(d,idx),title=el('div','t ti',k);
@@ -597,18 +605,18 @@ for(const id of ['sheet','fahrten'])$(id).onclick=e=>{if(e.target===$(id))closeO
 $('gear').onclick=()=>{fillSettings();openOv('sheet')};
 $('sheet-close').onclick=()=>closeOv('sheet');
 $('fahrten-close').onclick=()=>closeOv('fahrten');
-// Fahrtenübersicht: alle Gf, FB, FT, FB/FT und Zugft. des angezeigten Dienstes
-const FART={'Zugft.':'zug','Gf':'gf','FB':'fb','FT':'fb','FB/FT':'fb'};
-let ff={zug:true,gf:true,fb:true};try{Object.assign(ff,JSON.parse(store.get('fahrtfilter'))||{})}catch{}
+// Fahrtenübersicht: alle Gf, FB, FT, FB/FT, Zugft. und Leerft. des angezeigten Dienstes
+
+let ff={zug:true,leer:true,gf:true,fb:true};try{Object.assign(ff,JSON.parse(store.get('fahrtfilter'))||{})}catch{}
 function syncFilter(){document.querySelectorAll('#ffilter button').forEach(b=>{b.classList.toggle('on',!!ff[b.dataset.k]);b.setAttribute('aria-pressed',String(!!ff[b.dataset.k]))})}
 document.querySelectorAll('#ffilter button').forEach(b=>b.onclick=()=>{ff[b.dataset.k]=!ff[b.dataset.k];store.set('fahrtfilter',JSON.stringify(ff));syncFilter();fillFahrten()});
 function fillFahrten(){
   const d=all[cur],body=$('fbody');body.replaceChildren();
   $('ftitle').textContent=d?`Fahrtenübersicht · Dienst ${d.nr}`:'Fahrtenübersicht';
-  const fz=d?d.rows.map((r,i)=>[r,i]).filter(([r])=>ff[FART[r['Tätigkeit']]]):[];
+  const fz=d?d.rows.map((r,i)=>[r,i]).filter(([r])=>ff[artOf(r['Tätigkeit'])]):[];
   if(!fz.length){body.append(el('p','','Keine Fahrten in dieser Auswahl.'));return}
   for(const [r,i] of fz){
-    const E=eff(d,i),k=r['Tätigkeit'],c=el('div','fz k-'+FART[k]),hd=el('div','h'),l=el('div','');
+    const E=eff(d,i),k=r['Tätigkeit'],c=el('div','fz k-'+artOf(k)),hd=el('div','h'),l=el('div','');
     if(E.z){const zs=el('span','zn');if(E.changed)zs.append(el('i','',E.z));else zs.textContent=E.z;l.append(zs,el('span','ta','  '+k))}else l.append(el('span','zn',k));
     hd.append(l);if(r.Dauer)hd.append(el('span','du','Dauer '+r.Dauer));
     const z=el('div','z');
