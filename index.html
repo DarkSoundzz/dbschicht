@@ -119,7 +119,7 @@ details{margin:8px 0;white-space:pre-wrap}
 <div class="line"><input id="s-nmsmin" type="number" inputmode="numeric" min="0" max="2880"> Minuten nach Schichtende</div>
 <label class="chk"><input type="checkbox" id="s-nmb"><span>Manuellen Modus nach Schichtende automatisch beenden</span></label>
 <div class="line"><input id="s-nmbmin" type="number" inputmode="numeric" min="0" max="2880"> Minuten nach Schichtende</div></div>
-<p class="ver">Version 1.1.2</p>
+<p class="ver">Version 1.2</p>
 </div></div>
 <script type="module">
 import * as pdfjs from './pdf.min.mjs';
@@ -318,9 +318,11 @@ function render(){
   if(!ABK)return;
   const list=$('list'),d=all[cur];list.textContent='';last=-1;
   $('picktxt').textContent=d?`Dienst ${d.nr}`:'Dienst';
+  const nowI=all.length?pickIndex(all):-1; // aktuellster Dienst (laufend bzw. nächster)
   $('picklist').replaceChildren(...all.map((x,i)=>{
     const b=el('button','opt'+(i===cur?' sel':''),`Dienst ${x.nr} · ${label(x)}`);
-    b.setAttribute('role','option');b.onclick=()=>{cur=i;follow=(i===startIndex());render()};return b}));
+    if(i===nowI)b.dataset.now='1';
+    b.setAttribute('role','option');b.onclick=()=>{cur=i;follow=(i===startIndex());render()};return b}).reverse()); // neueste oben, älteste unten
   badge();
   if(!d){list.append(el('p','','Noch kein Dienst gespeichert. Tippe auf „PDF laden“.'));return}
   const kopf=el('div','dk');kopf.append(el('div','',`Dienst-Nr.: ${d.nr}`),el('div','',label(d)));
@@ -627,7 +629,8 @@ for(const [c,m,on,min] of OPTS){
   $(c).onchange=e=>{cfg[on]=e.target.checked;saveCfg();fillSettings();tick()};
 }
 document.querySelectorAll('[name=sm]').forEach(r=>r.onchange=e=>{cfg.startMode=e.target.value;saveCfg();fillSettings();tick()});
-$('pickbtn').onclick=e=>{e.stopPropagation();if(!all.length)return;const o=$('picklist').hidden;$('picklist').hidden=!o;$('pickbtn').setAttribute('aria-expanded',String(o))};
+function scrollPick(){const L=$('picklist'),n=L.querySelector('[data-now]');L.scrollTop=n?Math.max(0,n.offsetTop-L.offsetTop):0} // Liste öffnet beim aktuellsten Dienst
+$('pickbtn').onclick=e=>{e.stopPropagation();if(!all.length)return;const o=$('picklist').hidden;$('picklist').hidden=!o;if(o)scrollPick();$('pickbtn').setAttribute('aria-expanded',String(o))};
 document.addEventListener('click',()=>{$('picklist').hidden=true;$('pickbtn').setAttribute('aria-expanded','false')});
 // „Jetzt“: Dienst gemäß Einstellung, darin immer die Zeile nach Uhrzeit (laufend, sonst nächste; Dienst vorbei: letzte) – auch im manuellen Modus
 $('jump').onclick=()=>{
@@ -674,7 +677,14 @@ document.addEventListener('visibilitychange',()=>{
   wegSeit=0;tick(true);
 });
 //@@nopreview
-try{navigator.serviceWorker?.register('sw.js').catch(()=>{})}catch{}
+try{ // Service Worker: neue Version sofort übernehmen (Daten in localStorage bleiben unberührt)
+  const sw=navigator.serviceWorker;
+  if(sw){
+    const had=!!sw.controller;let rl=false;
+    sw.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
+    sw.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
+  }
+}catch{}
 try{navigator.storage?.persist?.().catch(()=>{})}catch{}
 //@@end
 applyTheme(store.get('design')||'');updateModeUI();syncCols();syncHead();
